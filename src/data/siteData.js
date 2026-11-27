@@ -1,0 +1,260 @@
+export const SITE_BRAND = {
+  primary: 'Sabira',
+  secondary: 'Academy & Studio',
+  fullName: 'Sabira Computer Academy & Studio',
+  notice:
+    'Admissions Open: Practical Computer Courses & Creative Video Studio Batches.',
+  contactLine: '[Address] · [Phone] · [WhatsApp] · [Email]',
+}
+
+export const NAV_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Academy', to: '/academy' },
+  { label: 'Studio', to: '/studio' },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'About & Contact', to: '/about-contact' },
+]
+
+export const STATS = [
+  { value: '500+', label: 'Students Trained', tone: 'blue' },
+  { value: '12+', label: 'Career Courses', tone: 'blue' },
+  { value: '200+', label: 'Videos Edited', tone: 'purple' },
+  { value: '8 yrs', label: 'Teaching & Studio Exp.', tone: 'orange' },
+]
+
+export const STUDENTS_CORNER = [
+  {
+    badge: 'Learning Mode',
+    title: 'Classroom & Online Access',
+    description:
+      'Attend guided practical lab sessions in person or revise lessons anytime with structured notes.',
+  },
+  {
+    badge: 'Practice',
+    title: 'Mock Tests & Lab Assignments',
+    description:
+      'Regular hands-on assignments and practice tests to build speed, accuracy, and exam confidence.',
+  },
+  {
+    badge: 'Credentials',
+    title: 'Course Certificates & Portfolios',
+    description:
+      'Earn completion certificates along with real project files for office, accounting, web, and editing roles.',
+  },
+  {
+    badge: 'Support',
+    title: 'Doubt Clearing & Career Guidance',
+    description:
+      'Small batch mentoring, resume tips, and guidance for jobs, freelancing, and YouTube growth.',
+  },
+]
+
+export const ACADEMY_HIGHLIGHTS = [
+  {
+    title: '100% Practical Lab Hours',
+    description:
+      'Every student gets dedicated computer lab practice alongside guided classroom instruction.',
+  },
+  {
+    title: 'Job-Oriented Curriculum',
+    description:
+      'Courses designed around real office, accounting, web, and creative studio workflows.',
+  },
+  {
+    title: 'Small Batch Attention',
+    description:
+      'Focused batch sizes with step-by-step doubt clearing for beginners and school/college learners.',
+  },
+  {
+    title: 'Career & Project Support',
+    description:
+      'Resume guidance, portfolio projects, and interview preparation for job-ready confidence.',
+  },
+]
+
+export const COURSE_CATEGORIES = [
+  'All Courses',
+  'Office & Basics',
+  'Accounting & Tally',
+  'Web & Programming',
+  'Video & Design',
+]
+
+export const COURSES = [
+  {
+    id: 'computer-basics',
+    title: 'Computer Basics & AI',
+    category: 'Office & Basics',
+    duration: '3 months',
+    level: 'Beginner',
+    mode: 'Classroom / Online',
+    price: '₹3,500',
+    featured: true,
+    description:
+      'Build a strong foundation in operating systems, MS Office, internet essentials, and everyday AI productivity tools.',
+    highlights: [
+      'Windows & file management',
+      'MS Word, Excel & PowerPoint',
+      'Email, internet & AI productivity basics',
+      'Daily practical lab sessions',
+    ],
+  },
+  {
+    id: 'tally-with-gst',
+    title: 'Tally Prime with GST',
+    category: 'Accounting & Tally',
+    duration: '4 months',
+    level: 'Job oriented',
+    mode: 'Classroom / Online',
+    price: '₹6,000',
+    featured: true,
+    description:
+      'Hands-on accounting, inventory management, GST billing, and return filing workflows tailored for office roles.',
+    highlights: [
+      'Accounting fundamentals & vouchers',
+      'GST invoicing & tax computation',
+      'Inventory & payroll management',
+      'Real-world business case studies',
+    ],
+  },
+  {
+    id: 'video-editing',
+    title: 'Video Editing & YouTube',
+    category: 'Video & Design',
+    duration: '3 months',
+    level: 'Creative',
+    mode: 'Classroom',
+    price: '₹8,000',
+    featured: true,
+    description:
+      'Learn storytelling, timeline editing, color grading, audio mixing, and YouTube/reels export workflows.',
+    highlights: [
+      'Premiere Pro, CapCut & DaVinci workflow',
+      'YouTube pacing, cuts & motion graphics',
+      'Color correction & sound design',
+      'Portfolio project in the Creative Studio',
+    ],
+  },
+  {
+    id: 'advanced-excel',
+    title: 'Advanced Excel & Data Tools',
+    category: 'Office & Basics',
+    duration: '2 months',
+    level: 'Intermediate',
+    mode: 'Classroom / Online',
+    price: '₹4,500',
+    featured: false,
+    description:
+      'Master formulas, pivot tables, dashboards, MIS reporting, and data cleaning for corporate and office jobs.',
+    highlights: [
+      'XLOOKUP, INDEX-MATCH & nested formulas',
+      'Pivot tables & interactive dashboards',
+      'Data validation & MIS automation',
+      'Practical office assignment sets',
+    ],
+  },
+  {
+    id: 'web-development',
+    title: 'Full-Stack Web Design',
+    category: 'Web & Programming',
+    duration: '6 months',
+    level: 'Career Track',
+    mode: 'Classroom / Online',
+    price: '₹12,000',
+    featured: false,
+    description:
+      'Design and build responsive websites and web apps from scratch using HTML, CSS, JavaScript, and React.',
+    highlights: [
+      'HTML5, CSS3 & responsive layouts',
+      'Modern JavaScript & DOM projects',
+      'React frontend components & routing',
+      'Live portfolio deployment project',
+    ],
+  },
+  {
+    id: 'graphic-design',
+    title: 'Graphic & UI Design',
+    category: 'Video & Design',
+    duration: '4 months',
+    level: 'Creative',
+    mode: 'Classroom',
+    price: '₹7,500',
+    featured: false,
+    description:
+      'Create social media creatives, thumbnails, branding kits, and clean UI layouts using industry design tools.',
+    highlights: [
+      'Photoshop & Illustrator essentials',
+      'YouTube thumbnails & social branding',
+      'Print layouts, posters & banners',
+      'Client-ready design portfolio',
+    ],
+  },
+]
+
+export const STUDIO_FEATURE = {
+  heading: 'From the Studio',
+  description:
+    'New entertainment videos every week, plus before and after samples of our editing.',
+  ctaLabel: 'Watch and get a quote',
+  featuredLabel: 'Featured YouTube video',
+  sampleVideos: [
+    {
+      id: 'yt-1',
+      title: 'Weekly Entertainment & Vlogs',
+      category: 'YouTube Channel',
+      duration: '08:42',
+      summary: 'High-retention YouTube storytelling, dynamic pacing, and custom graphics.',
+    },
+    {
+      id: 'yt-2',
+      title: 'Before & After Color Grade Reel',
+      category: 'Editing Breakdown',
+      duration: '02:15',
+      summary: 'Raw camera footage transformed with cinematic color grading and sound design.',
+    },
+    {
+      id: 'yt-3',
+      title: 'Wedding Highlight Film Sample',
+      category: 'Creative Studio',
+      duration: '04:30',
+      summary: 'Multi-cam wedding highlights edited with licensed music and smooth transitions.',
+    },
+    {
+      id: 'yt-4',
+      title: 'Business Promo & Reels Pack',
+      category: 'Commercial',
+      duration: '01:10',
+      summary: 'Short-form vertical reels crafted for local brands, events, and academies.',
+    },
+  ],
+}
+
+export const STUDIO_SERVICES = [
+  {
+    title: 'YouTube Video Production',
+    description: 'Scripting support, multi-cam editing, thumbnails, and channel-ready exports.',
+  },
+  {
+    title: 'Wedding & Event Films',
+    description: 'Cinematic highlight reels, full-event edits, and color-graded keepsake films.',
+  },
+  {
+    title: 'Reels & Promotional Edits',
+    description: 'Fast-paced short-form videos for businesses, creators, and social campaigns.',
+  },
+]
+
+export const GALLERY_ITEMS = [
+  { id: 'lab', label: 'Computer lab', category: 'Computer Lab', bg: '#bfdbfe' },
+  { id: 'wedding', label: 'Wedding film', category: 'Creative Studio', bg: '#ddd6fe' },
+  { id: 'event', label: 'Annual event', category: 'Events', bg: '#fde68a' },
+  { id: 'shoot', label: 'Shoot day', category: 'Creative Studio', bg: '#c7d2fe' },
+  { id: 'classroom', label: 'Practical batch', category: 'Computer Lab', bg: '#bae6fd' },
+  { id: 'studio-edit', label: 'Editing suite', category: 'Creative Studio', bg: '#e9d5ff' },
+]
+
+export const TESTIMONIALS = [
+  '[Real student review goes here]',
+  '[Real parent review goes here]',
+  '[Real customer review goes here]',
+]
