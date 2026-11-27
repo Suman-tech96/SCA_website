@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { buildWhatsAppUrl } from '../data/siteData'
 
 function EnquiryModal({ topic, onClose }) {
   const [name, setName] = useState('')
@@ -40,11 +41,23 @@ function EnquiryModal({ topic, onClose }) {
           <div className="enquiry-success">
             <p>
               Thanks, <strong>{name || 'there'}</strong>! Your enquiry for{' '}
-              <strong>{interest}</strong> has been captured in this frontend preview.
+              <strong>{interest}</strong> is ready.
             </p>
-            <button type="button" className="btn-primary-blue" onClick={onClose}>
-              Done
-            </button>
+            <div className="modal-footer">
+              <a
+                href={buildWhatsAppUrl(
+                  `Hello Sabira Computer Academy & Studio!\nName: ${name}\nPhone: ${phone}\nInterested In: ${interest}${message ? `\nMessage: ${message}` : ''}`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary-blue"
+              >
+                Send on WhatsApp
+              </a>
+              <button type="button" className="btn-secondary-ghost" onClick={onClose}>
+                Done
+              </button>
+            </div>
           </div>
         ) : (
           <form className="enquiry-form" onSubmit={handleSubmit}>

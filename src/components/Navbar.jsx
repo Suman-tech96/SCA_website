@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import logoImg from '../assets/Logo.png'
 import { NAV_LINKS, SITE_BRAND } from '../data/siteData'
 import { NavLink } from '../router'
 
@@ -14,7 +15,11 @@ function Navbar({ onOpenEnquiry }) {
       <nav className="navbar navbar-white" aria-label="Primary navigation">
         <div className="container navbar-inner">
           <NavLink to="/" className="brand-logo brand-logo-white" activeClassName="" onClick={handleLinkClick}>
-            <span className="brand-mark" aria-hidden="true">S</span>
+            <img
+              src={logoImg}
+              alt={`${SITE_BRAND.fullName} logo`}
+              className="brand-logo-img"
+            />
             <span className="brand-text-stack">
               <span className="brand-primary-dark">{SITE_BRAND.primary}</span>
               <span className="brand-secondary-sub">{SITE_BRAND.secondary}</span>

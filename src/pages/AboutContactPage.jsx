@@ -48,8 +48,27 @@ function AboutContactPage() {
 
             <div className="contact-info-box">
               <h3>Visit or Reach Us</h3>
-              <p>{SITE_BRAND.contactLine}</p>
-              <p className="contact-hours">Timings: Mon – Sat · 9:00 AM – 7:00 PM (sample)</p>
+              <p>
+                <strong>Address:</strong> {SITE_BRAND.address}
+              </p>
+              <p>
+                <strong>Phone:</strong>{' '}
+                <a href={`tel:${SITE_BRAND.phones[0]}`}>{SITE_BRAND.phones[0]}</a> /{' '}
+                <a href={`tel:${SITE_BRAND.phones[1]}`}>{SITE_BRAND.phones[1]}</a>
+              </p>
+              <p>
+                <strong>Email:</strong>{' '}
+                <a href={`mailto:${SITE_BRAND.email}`}>{SITE_BRAND.email}</a>
+              </p>
+              <p className="contact-hours">{SITE_BRAND.hours}</p>
+              <a
+                href={SITE_BRAND.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-map-link"
+              >
+                Open in Google Maps →
+              </a>
             </div>
           </div>
 

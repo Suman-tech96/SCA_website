@@ -1,10 +1,22 @@
 export const SITE_BRAND = {
-  primary: 'Sabira',
-  secondary: 'Academy & Studio',
+  primary: 'SABIRA',
+  secondary: 'Computer Academy & Studio',
   fullName: 'Sabira Computer Academy & Studio',
   notice:
     'Admissions Open: Practical Computer Courses & Creative Video Studio Batches.',
-  contactLine: '[Address] · [Phone] · [WhatsApp] · [Email]',
+  address: 'Near SBI ATM, Station Bazar, Sabira, Odisha',
+  phones: ['7978322472', '9937670299'],
+  email: 'Smartcomputer.Sabira@gmail.com',
+  mapUrl: 'https://maps.app.goo.gl/w3caQA6Q2esF56ZJ8',
+  hours: 'Mon – Sat · 9:00 AM – 7:00 PM',
+  contactLine:
+    'Near SBI ATM, Station Bazar, Sabira, Odisha · 7978322472 / 9937670299 · Smartcomputer.Sabira@gmail.com',
+}
+
+export function buildWhatsAppUrl(
+  message = 'Hello Sabira Computer Academy & Studio! I visited your website and would like to enquire about your computer courses and creative studio services.'
+) {
+  return `https://wa.me/91${SITE_BRAND.phones[0]}?text=${encodeURIComponent(message)}`
 }
 
 export const NAV_LINKS = [

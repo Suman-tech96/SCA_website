@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import EnquiryModal from './components/EnquiryModal'
+import WhatsAppWidget from './components/WhatsAppWidget'
 import HomePage from './pages/HomePage'
 import AcademyPage from './pages/AcademyPage'
 import StudioPage from './pages/StudioPage'
@@ -36,6 +37,8 @@ function AppContent() {
       <Navbar onOpenEnquiry={(topic) => setEnquiryTopic(topic)} />
       <main className="main-content">{renderPage()}</main>
       <Footer onOpenEnquiry={(topic) => setEnquiryTopic(topic)} />
+
+      <WhatsAppWidget />
 
       {enquiryTopic && (
         <EnquiryModal
