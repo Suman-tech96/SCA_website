@@ -1,0 +1,95 @@
+const API_ROOT = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/v1$/, '')
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1'
+
+async function request(path, { method = 'GET', body, token, isFormData = false } = {}) {
+  const headers = {}
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+  if (!isFormData && body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers,
+    body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
+  })
+
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    const details = Array.isArray(data.details) ? ` (${data.details.join(', ')})` : ''
+    throw new Error((data.error || 'Request failed') + details)
+  }
+  return data
+}
+
+export const api = {
+  // Health Check
+  getHealth: async () => {
+    const res = await fetch(`${API_ROOT}/health`)
+    if (!res.ok) throw new Error('Backend unavailable')
+    return res.json()
+  },
+
+  // Admin Auth
+  adminLogin: (email, password) =>
+    request('/auth/login', { method: 'POST', body: { email, password } }),
+  getAdminMe: (token) => request('/auth/me', { token }),
+  replaceAdminCredentials: (token, payload) =>
+    request('/auth/credentials', { method: 'PUT', token, body: payload }),
+  adminLogout: (token) => request('/auth/logout', { method: 'POST', token }),
+
+  // Student Auth
+  studentLogin: (identifier, password) =>
+    request('/auth/student/login', { method: 'POST', body: { identifier, password } }),
+  getStudentMe: (token) => request('/auth/student/me', { token }),
+  studentLogout: (token) => request('/auth/student/logout', { method: 'POST', token }),
+
+  // Courses (Cloudinary Image + MongoDB)
+  listCourses: (query = '') => request(`/courses${query}`),
+  getCourse: (id) => request(`/courses/${id}`),
+  createCourse: (token, formData) =>
+    request('/courses', { method: 'POST', token, body: formData, isFormData: true }),
+  updateCourse: (token, id, formData) =>
+    request(`/courses/${id}`, { method: 'PUT', token, body: formData, isFormData: true }),
+  deleteCourse: (token, id) => request(`/courses/${id}`, { method: 'DELETE', token }),
+
+  // Admin: Students & Dashboard Analytics
+  getAdminDashboard: (token) => request('/admin/dashboard', { token }),
+  listStudents: (token) => request('/students', { token }),
+  createStudent: (token, payload) =>
+    request('/students', { method: 'POST', token, body: payload }),
+  updateStudent: (token, id, payload) =>
+    request(`/students/${id}`, { method: 'PUT', token, body: payload }),
+  updateStudentStatus: (token, id, isActive) =>
+    request(`/students/${id}/status`, { method: 'PATCH', token, body: { isActive } }),
+  deleteStudent: (token, id) => request(`/students/${id}`, { method: 'DELETE', token }),
+
+  // Study Materials (Cloudinary PDF)
+  listMaterials: (token, query = '') => request(`/materials${query}`, { token }),
+  uploadMaterial: (token, formData) =>
+    request('/materials', { method: 'POST', token, body: formData, isFormData: true }),
+  updateMaterial: (token, id, formData) =>
+    request(`/materials/${id}`, { method: 'PUT', token, body: formData, isFormData: true }),
+  deleteMaterial: (token, id) => request(`/materials/${id}`, { method: 'DELETE', token }),
+
+  // Videos (Cloudinary)
+  listVideos: (query = '') => request(`/videos${query}`),
+  uploadVideo: (token, formData) =>
+    request('/videos', { method: 'POST', token, body: formData, isFormData: true }),
+  updateVideo: (token, id, formData) =>
+    request(`/videos/${id}`, { method: 'PUT', token, body: formData, isFormData: true }),
+  deleteVideo: (token, id) => request(`/videos/${id}`, { method: 'DELETE', token }),
+
+  // Gallery (Cloudinary)
+  listGallery: (query = '') => request(`/gallery${query}`),
+  uploadGalleryPhoto: (token, formData) =>
+    request('/gallery', { method: 'POST', token, body: formData, isFormData: true }),
+  updateGalleryPhoto: (token, id, formData) =>
+    request(`/gallery/${id}`, { method: 'PUT', token, body: formData, isFormData: true }),
+  deleteGalleryPhoto: (token, id) => request(`/gallery/${id}`, { method: 'DELETE', token }),
+
+  // Enquiries (Official Email)
+  submitEnquiry: (payload) => request('/enquiries', { method: 'POST', body: payload }),
+}

@@ -1,9 +1,31 @@
+import { useEffect, useState } from 'react'
 import { GALLERY_ITEMS } from '../data/siteData'
 import { useRouter } from '../routerContext'
+import { api } from '../services/api'
 
 function GallerySection() {
   const { navigate } = useRouter()
-  const previewItems = GALLERY_ITEMS.slice(0, 4)
+  const [livePhotos, setLivePhotos] = useState([])
+
+  useEffect(() => {
+    let active = true
+    api
+      .listGallery()
+      .then((res) => {
+        if (active && Array.isArray(res.photos) && res.photos.length > 0) {
+          setLivePhotos(res.photos)
+        }
+      })
+      .catch(() => {
+        // Fallback to sample GALLERY_ITEMS when backend is offline
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const previewItems =
+    livePhotos.length > 0 ? livePhotos.slice(0, 8) : GALLERY_ITEMS.slice(0, 4)
 
   return (
     <section className="gallery-section" id="gallery">
@@ -15,11 +37,18 @@ function GallerySection() {
             <button
               key={item.id}
               type="button"
-              className="gallery-tile"
-              style={{ backgroundColor: item.bg }}
+              className="gallery-tile gallery-tile-photo"
+              style={item.bg ? { backgroundColor: item.bg } : undefined}
               onClick={() => navigate('/gallery')}
             >
-              <span>{item.label}</span>
+              {item.imageUrl ? (
+                <>
+                  <img src={item.imageUrl} alt={item.title} className="gallery-tile-img" />
+                  <span className="gallery-tile-overlay">{item.title}</span>
+                </>
+              ) : (
+                <span>{item.label}</span>
+              )}
             </button>
           ))}
         </div>

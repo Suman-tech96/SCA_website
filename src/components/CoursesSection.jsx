@@ -1,17 +1,52 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { COURSE_CATEGORIES, COURSES } from '../data/siteData'
 import { useRouter } from '../routerContext'
+import { api } from '../services/api'
 
 function CoursesSection({ onEnquireCourse, previewOnly = false }) {
   const { navigate } = useRouter()
+  const [liveCourses, setLiveCourses] = useState([])
   const [activeCategory, setActiveCategory] = useState('All Courses')
   const [selectedCourse, setSelectedCourse] = useState(null)
+  const [courseMaterials, setCourseMaterials] = useState([])
+
+  useEffect(() => {
+    let active = true
+    api
+      .listCourses()
+      .then((res) => {
+        if (active && Array.isArray(res.courses) && res.courses.length > 0) {
+          setLiveCourses(res.courses)
+        }
+      })
+      .catch(() => {
+        // Fallback to sample COURSES when backend is offline
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleOpenDetails = async (course) => {
+    setSelectedCourse(course)
+    setCourseMaterials([])
+    if (liveCourses.some((c) => c.id === course.id)) {
+      try {
+        const detail = await api.getCourse(course.id)
+        setCourseMaterials(detail.materials || [])
+      } catch {
+        // Ignore if unavailable
+      }
+    }
+  }
+
+  const allCourses = liveCourses.length > 0 ? liveCourses : COURSES
 
   const visibleCourses = previewOnly
-    ? COURSES.filter((course) => course.featured)
+    ? allCourses.filter((course) => course.featured).slice(0, 3)
     : activeCategory === 'All Courses'
-      ? COURSES
-      : COURSES.filter((course) => course.category === activeCategory)
+      ? allCourses
+      : allCourses.filter((course) => course.category === activeCategory)
 
   return (
     <section className="courses-section" id="courses">
@@ -59,9 +94,17 @@ function CoursesSection({ onEnquireCourse, previewOnly = false }) {
         <div className="courses-grid">
           {visibleCourses.map((course) => (
             <article key={course.id} className="course-card">
-              <div className="course-thumb" aria-hidden="true">
+              <div className="course-thumb">
                 <span className="course-category-pill">{course.category}</span>
-                <span>Course photo</span>
+                {course.imageUrl ? (
+                  <img
+                    src={course.imageUrl}
+                    alt={course.title}
+                    className="course-thumb-img"
+                  />
+                ) : (
+                  <span>Course photo</span>
+                )}
               </div>
               <div className="course-body">
                 <div className="course-mode-tag">{course.mode}</div>
@@ -74,7 +117,7 @@ function CoursesSection({ onEnquireCourse, previewOnly = false }) {
                   <button
                     type="button"
                     className="course-details-link"
-                    onClick={() => setSelectedCourse(course)}
+                    onClick={() => handleOpenDetails(course)}
                   >
                     View details
                   </button>
@@ -118,30 +161,65 @@ function CoursesSection({ onEnquireCourse, previewOnly = false }) {
               </button>
             </div>
 
+            {selectedCourse.imageUrl && (
+              <img
+                src={selectedCourse.imageUrl}
+                alt={selectedCourse.title}
+                className="modal-course-img"
+              />
+            )}
+
             <p className="modal-description">{selectedCourse.description}</p>
 
-            <div className="modal-highlights">
-              <h4>What you will learn</h4>
-              <ul>
-                {selectedCourse.highlights.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
+            {selectedCourse.highlights?.length > 0 && (
+              <div className="modal-highlights">
+                <h4>What you will learn</h4>
+                <ul>
+                  {selectedCourse.highlights.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {courseMaterials.length > 0 && (
+              <div className="modal-highlights">
+                <h4>Course PDF Materials ({courseMaterials.length})</h4>
+                <ul>
+                  {courseMaterials.map((mat) => (
+                    <li key={mat.id}>
+                      {mat.title} ({mat.category})
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="modal-footer">
               <span className="modal-price">{selectedCourse.price}</span>
-              <button
-                type="button"
-                className="btn-primary-blue"
-                onClick={() => {
-                  const title = selectedCourse.title
-                  setSelectedCourse(null)
-                  onEnquireCourse(`Course: ${title}`)
-                }}
-              >
-                Enquire for this course
-              </button>
+              <div className="modal-footer-actions">
+                <button
+                  type="button"
+                  className="btn-secondary-ghost"
+                  onClick={() => {
+                    setSelectedCourse(null)
+                    navigate('/portal')
+                  }}
+                >
+                  Student PDFs
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary-blue"
+                  onClick={() => {
+                    const title = selectedCourse.title
+                    setSelectedCourse(null)
+                    onEnquireCourse(`Course: ${title}`)
+                  }}
+                >
+                  Enquire for this course
+                </button>
+              </div>
             </div>
           </div>
         </div>

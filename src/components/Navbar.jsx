@@ -2,13 +2,25 @@ import { useState } from 'react'
 import logoImg from '../assets/Logo.png'
 import { NAV_LINKS, SITE_BRAND } from '../data/siteData'
 import { NavLink } from '../router'
+import { useRouter } from '../routerContext'
 
 function Navbar({ onOpenEnquiry }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [loginMenuOpen, setLoginMenuOpen] = useState(false)
+  const { navigate, path } = useRouter()
 
   const handleLinkClick = () => {
     setMenuOpen(false)
+    setLoginMenuOpen(false)
   }
+
+  const handleNavigateLogin = (to) => {
+    setMenuOpen(false)
+    setLoginMenuOpen(false)
+    navigate(to)
+  }
+
+  const isLoginActive = path === '/portal' || path === '/admin'
 
   return (
     <header className="site-header site-header-white">
@@ -49,16 +61,52 @@ function Navbar({ onOpenEnquiry }) {
               ))}
             </ul>
 
-            <button
-              type="button"
-              className="btn-enquire-navy"
-              onClick={() => {
-                setMenuOpen(false)
-                onOpenEnquiry('General Enquiry')
-              }}
-            >
-              Enquire Now
-            </button>
+            <div className="nav-right-actions">
+              <button
+                type="button"
+                className="btn-enquire-navy"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setLoginMenuOpen(false)
+                  onOpenEnquiry('General Enquiry')
+                }}
+              >
+                Enquire Now
+              </button>
+
+              <div className="nav-login-dropdown">
+                <button
+                  type="button"
+                  className={`btn-login-outline ${isLoginActive ? 'is-active' : ''}`}
+                  aria-expanded={loginMenuOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setLoginMenuOpen((prev) => !prev)}
+                >
+                  Login ▾
+                </button>
+
+                {loginMenuOpen && (
+                  <div className="nav-login-menu" role="menu">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="nav-login-item"
+                      onClick={() => handleNavigateLogin('/portal')}
+                    >
+                      Student Login
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="nav-login-item"
+                      onClick={() => handleNavigateLogin('/admin')}
+                    >
+                      Admin Login
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       </nav>

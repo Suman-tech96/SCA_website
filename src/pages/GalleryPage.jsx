@@ -1,16 +1,37 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { GALLERY_ITEMS } from '../data/siteData'
+import { api } from '../services/api'
 
 const GALLERY_FILTERS = ['All', 'Computer Lab', 'Creative Studio', 'Events']
 
 function GalleryPage() {
+  const [livePhotos, setLivePhotos] = useState([])
   const [filter, setFilter] = useState('All')
   const [activeItem, setActiveItem] = useState(null)
 
+  useEffect(() => {
+    let active = true
+    api
+      .listGallery()
+      .then((res) => {
+        if (active && Array.isArray(res.photos) && res.photos.length > 0) {
+          setLivePhotos(res.photos)
+        }
+      })
+      .catch(() => {
+        // Fallback to sample GALLERY_ITEMS when backend is offline
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const allItems = livePhotos.length > 0 ? livePhotos : GALLERY_ITEMS
+
   const filteredItems =
     filter === 'All'
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === filter)
+      ? allItems
+      : allItems.filter((item) => item.category === filter)
 
   return (
     <div className="page-wrapper">
@@ -46,12 +67,24 @@ function GalleryPage() {
               <button
                 key={item.id}
                 type="button"
-                className="gallery-full-tile"
-                style={{ backgroundColor: item.bg }}
+                className="gallery-full-tile gallery-tile-photo"
+                style={item.bg ? { backgroundColor: item.bg } : undefined}
                 onClick={() => setActiveItem(item)}
               >
-                <span className="gallery-tile-cat">{item.category}</span>
-                <strong>{item.label}</strong>
+                {item.imageUrl ? (
+                  <>
+                    <img src={item.imageUrl} alt={item.title} className="gallery-tile-img" />
+                    <div className="gallery-tile-overlay-bar">
+                      <span className="gallery-tile-cat">{item.category}</span>
+                      <strong>{item.title}</strong>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <span className="gallery-tile-cat">{item.category}</span>
+                    <strong>{item.label}</strong>
+                  </>
+                )}
               </button>
             ))}
           </div>
@@ -65,11 +98,11 @@ function GalleryPage() {
           aria-modal="true"
           onClick={() => setActiveItem(null)}
         >
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-card modal-wide" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
               <div>
                 <span className="modal-badge">{activeItem.category}</span>
-                <h3>{activeItem.label}</h3>
+                <h3>{activeItem.title || activeItem.label}</h3>
               </div>
               <button
                 type="button"
@@ -80,12 +113,27 @@ function GalleryPage() {
                 ×
               </button>
             </div>
-            <div
-              className="gallery-modal-item"
-              style={{ backgroundColor: activeItem.bg, height: '240px' }}
-            >
-              <span>Photo placeholder for {activeItem.label}</span>
-            </div>
+            {activeItem.imageUrl ? (
+              <div>
+                <img
+                  src={activeItem.imageUrl}
+                  alt={activeItem.title}
+                  className="gallery-lightbox-img"
+                />
+                {activeItem.caption && (
+                  <p className="modal-description" style={{ marginTop: '12px', marginBottom: 0 }}>
+                    {activeItem.caption}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div
+                className="gallery-modal-item"
+                style={{ backgroundColor: activeItem.bg, height: '240px' }}
+              >
+                <span>Photo placeholder for {activeItem.label}</span>
+              </div>
+            )}
           </div>
         </div>
       )}

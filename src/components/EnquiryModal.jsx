@@ -1,16 +1,37 @@
 import { useState } from 'react'
 import { buildWhatsAppUrl } from '../data/siteData'
+import { api } from '../services/api'
 
 function EnquiryModal({ topic, onClose }) {
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
   const [interest, setInterest] = useState(topic || 'General Enquiry')
   const [message, setMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [mailSent, setMailSent] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setSubmitted(true)
+    setError('')
+    setSubmitting(true)
+    try {
+      const res = await api.submitEnquiry({
+        name,
+        phone,
+        email: email || undefined,
+        interest,
+        message,
+      })
+      setMailSent(Boolean(res.emailNotification?.sent))
+      setSubmitted(true)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -39,10 +60,11 @@ function EnquiryModal({ topic, onClose }) {
 
         {submitted ? (
           <div className="enquiry-success">
-            <p>
-              Thanks, <strong>{name || 'there'}</strong>! Your enquiry for{' '}
-              <strong>{interest}</strong> is ready.
-            </p>
+            <div className="portal-alert-success" style={{ width: '100%', marginBottom: 0 }}>
+              <strong>Thank you, {name || 'there'}!</strong> Your enquiry for{' '}
+              <strong>{interest}</strong> has been received
+              {mailSent ? ' and forwarded to our official academy email.' : '. Our team will contact you shortly.'}
+            </div>
             <div className="modal-footer">
               <a
                 href={buildWhatsAppUrl(
@@ -61,6 +83,7 @@ function EnquiryModal({ topic, onClose }) {
           </div>
         ) : (
           <form className="enquiry-form" onSubmit={handleSubmit}>
+            {error && <div className="portal-alert-error">{error}</div>}
             <label>
               <span>Your Name</span>
               <input
@@ -80,6 +103,16 @@ function EnquiryModal({ topic, onClose }) {
                 placeholder="Enter phone number"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+              />
+            </label>
+
+            <label>
+              <span>Email (Optional)</span>
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </label>
 
@@ -106,8 +139,8 @@ function EnquiryModal({ topic, onClose }) {
               <button type="button" className="btn-secondary-ghost" onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn-primary-blue">
-                Submit Enquiry
+              <button type="submit" className="btn-primary-blue" disabled={submitting}>
+                {submitting ? 'Sending...' : 'Submit Enquiry'}
               </button>
             </div>
           </form>

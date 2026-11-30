@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ACADEMY_HIGHLIGHTS, SITE_BRAND } from '../data/siteData'
+import { api } from '../services/api'
 
 function AboutContactPage() {
   const [name, setName] = useState('')
@@ -7,10 +8,21 @@ function AboutContactPage() {
   const [topic, setTopic] = useState('Academy Admission')
   const [message, setMessage] = useState('')
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setSent(true)
+    setError('')
+    setSubmitting(true)
+    try {
+      await api.submitEnquiry({ name, phone, interest: topic, message })
+      setSent(true)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -97,6 +109,7 @@ function AboutContactPage() {
               </div>
             ) : (
               <form className="enquiry-form" onSubmit={handleSubmit}>
+                {error && <div className="portal-alert-error">{error}</div>}
                 <label>
                   <span>Full Name</span>
                   <input
@@ -141,8 +154,8 @@ function AboutContactPage() {
                   />
                 </label>
 
-                <button type="submit" className="btn-primary-blue">
-                  Submit Message
+                <button type="submit" className="btn-primary-blue" disabled={submitting}>
+                  {submitting ? 'Sending...' : 'Submit Message'}
                 </button>
               </form>
             )}
