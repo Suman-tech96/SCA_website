@@ -40,13 +40,13 @@ function Footer({ onOpenEnquiry }) {
                     d="M23.5 19.3c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2-.2.4-.9 1.2-1.1 1.4-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.4.6-.6.2-.2.2-.4.4-.6.1-.2.1-.5 0-.7-.1-.2-.8-2-1.1-2.7-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.4-1.2 1.2-1.2 2.9s1.3 3.4 1.4 3.6c.2.2 2.5 3.8 6 5.3.8.4 1.5.6 2 .8.8.3 1.6.2 2.2.1.7-.1 2.2-.9 2.5-1.8.3-.9.3-1.6.2-1.8-.1-.2-.3-.3-.7-.5z"
                   />
                 </svg>
-                <span>WhatsApp</span>
               </a>
 
               <a
-                href="#youtube"
-                onClick={(e) => e.preventDefault()}
-                aria-label="YouTube"
+                href={SITE_BRAND.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube — Hrudayara Geeta & Nagen News"
                 className="footer-social-pill"
               >
                 <svg width="20" height="15" viewBox="0 0 24 17" aria-hidden="true">
@@ -56,7 +56,6 @@ function Footer({ onOpenEnquiry }) {
                   />
                   <polygon fill="#FFFFFF" points="9.6,12.1 15.8,8.5 9.6,4.9" />
                 </svg>
-                <span>YouTube</span>
               </a>
 
               <a
@@ -73,7 +72,6 @@ function Footer({ onOpenEnquiry }) {
                   <path fill="#34A853" d="M12 28l9-8.07L12 12l3.84 11.26L12 28z" />
                   <circle cx="12" cy="12" r="4.2" fill="#FFFFFF" />
                 </svg>
-                <span>Google Maps</span>
               </a>
             </div>
           </div>
@@ -167,7 +165,7 @@ function Footer({ onOpenEnquiry }) {
               target="_blank"
               rel="noopener noreferrer"
               className="footer-map-card"
-              aria-label="Open Sabira Computer Academy & Studio on Google Maps"
+              aria-label="Open Smart Computer Academy & Studio on Google Maps"
             >
               <div className="map-card-grid" aria-hidden="true">
                 <div className="map-road-h" />
@@ -182,7 +180,7 @@ function Footer({ onOpenEnquiry }) {
                     <path fill="#34A853" d="M12 28l9-8.07L12 12l3.84 11.26L12 28z" />
                     <circle cx="12" cy="12" r="4.2" fill="#FFFFFF" />
                   </svg>
-                  <span className="map-pin-caption">Sabira Academy &amp; Studio</span>
+                  <span className="map-pin-caption">Smart Academy &amp; Studio</span>
                 </div>
               </div>
               <span className="map-open-badge">Open Google Maps ↗</span>
@@ -193,14 +191,25 @@ function Footer({ onOpenEnquiry }) {
               rel="noopener noreferrer"
               className="footer-map-directions"
             >
-              Near SBI ATM, Station Bazar, Sabira, Odisha · Get Directions →
+              {SITE_BRAND.address} · Get Directions →
             </a>
           </div>
         </div>
 
         <div className="footer-bottom-bar">
-          <p>© {CURRENT_YEAR} {SITE_BRAND.fullName}. All rights reserved.</p>
-          <p>Near SBI ATM, Station Bazar, Sabira, Odisha</p>
+          <p>
+            © {CURRENT_YEAR}{' '}
+            <a
+              href="https://www.nityasundaramproduction.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'inherit', textDecoration: 'underline' }}
+            >
+              Nitya Sundaram Production
+            </a>
+            . All rights reserved.
+          </p>
+          <p>{SITE_BRAND.address}</p>
         </div>
       </div>
     </footer>

@@ -33,9 +33,9 @@ function AdminLoginView({
       <div className="container">
         <div className="login-panel-card">
           <div className="login-panel-brand">
-            <img src={logoImg} alt="Sabira Computer Academy & Studio" className="login-panel-logo" />
+            <img src={logoImg} alt="Smart Computer Academy & Studio" className="login-panel-logo" />
             <div>
-              <span className="login-panel-kicker">Sabira Computer Academy &amp; Studio</span>
+              <span className="login-panel-kicker">Smart Computer Academy &amp; Studio</span>
               <h1>Admin Login</h1>
             </div>
           </div>

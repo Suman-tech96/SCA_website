@@ -1,20 +1,31 @@
 export const SITE_BRAND = {
-  primary: 'SABIRA',
+  primary: 'Smart',
   secondary: 'Computer Academy & Studio',
-  fullName: 'Sabira Computer Academy & Studio',
+  fullName: 'Smart Computer Academy & Studio',
+  owner: 'Madhusmita Sahoo',
+  startedYear: '2022',
   notice:
     'Admissions Open: Practical Computer Courses & Creative Video Studio Batches.',
   address: 'Near SBI ATM, Station Bazar, Sabira, Odisha',
   phones: ['7978322472', '9937670299'],
   email: 'Smartcomputer.Sabira@gmail.com',
   mapUrl: 'https://maps.app.goo.gl/w3caQA6Q2esF56ZJ8',
-  hours: 'Mon – Sat · 9:00 AM – 7:00 PM',
+  youtubeUrl: 'https://www.youtube.com/results?search_query=HRUDAYARA+GEETA+NAGEN+NEWS',
+  hours: '7:00 AM – 10:00 AM · 3:00 PM – 8:00 PM',
+  areasServed: 'Sabira, Talanagar, Makanpur, Bainada, Mangarajpur & Madhusudanpur',
+  languages: 'Odia & English',
+  facilities:
+    '18 Computers · 1 Theory Room · 1 Practical Lab · Internet, Projector & Power Backup',
+  youtubeChannels: [
+    'HRUDAYARA GEETA (Music Production)',
+    'NAGEN NEWS (News Updates)',
+  ],
   contactLine:
     'Near SBI ATM, Station Bazar, Sabira, Odisha · 7978322472 / 9937670299 · Smartcomputer.Sabira@gmail.com',
 }
 
 export function buildWhatsAppUrl(
-  message = 'Hello Sabira Computer Academy & Studio! I visited your website and would like to enquire about your computer courses and creative studio services.'
+  message = 'Hello Smart Computer Academy & Studio! I visited your website and would like to enquire about your computer courses and creative studio services.'
 ) {
   return `https://wa.me/91${SITE_BRAND.phones[0]}?text=${encodeURIComponent(message)}`
 }
@@ -63,24 +74,24 @@ export const STUDENTS_CORNER = [
 
 export const ACADEMY_HIGHLIGHTS = [
   {
-    title: '100% Practical Lab Hours',
+    title: '18 Computers & Practical Lab',
     description:
-      'Every student gets dedicated computer lab practice alongside guided classroom instruction.',
+      '1 dedicated theory room and 1 practical computer lab with 18 systems, internet, projector, and power backup.',
   },
   {
-    title: 'Job-Oriented Curriculum',
+    title: 'Odia & English Guidance',
     description:
-      'Courses designed around real office, accounting, web, and creative studio workflows.',
+      'Step-by-step teaching in both Odia and English for students from Sabira, Talanagar, Makanpur, Bainada, Mangarajpur & Madhusudanpur.',
   },
   {
-    title: 'Small Batch Attention',
+    title: 'Placement & Career Support',
     description:
-      'Focused batch sizes with step-by-step doubt clearing for beginners and school/college learners.',
+      'Job-oriented training, resume preparation, practical portfolios, and placement assistance.',
   },
   {
-    title: 'Career & Project Support',
+    title: 'YouTube & Creative Studio',
     description:
-      'Resume guidance, portfolio projects, and interview preparation for job-ready confidence.',
+      'In-house production team running HRUDAYARA GEETA (Music Production) and NAGEN NEWS (News Updates) alongside client video editing.',
   },
 ]
 
@@ -284,7 +295,7 @@ export const TESTIMONIALS = [
     avatarBg: '#059669',
     rating: 5,
     quote:
-      'Personal attention in small batches and regular progress updates give parents complete peace of mind. A very supportive computer academy in Sabira.',
+      'Personal attention in small batches and regular progress updates give parents complete peace of mind. A very supportive computer academy in Smart.',
   },
   {
     id: 'studio-review',
@@ -294,6 +305,6 @@ export const TESTIMONIALS = [
     avatarBg: '#6d28d9',
     rating: 5,
     quote:
-      'We booked Sabira Creative Studio for our family event photography and highlight reel. Crisp editing, warm colours, and on-time delivery.',
+      'We booked Smart Creative Studio for our family event photography and highlight reel. Crisp editing, warm colours, and on-time delivery.',
   },
 ]

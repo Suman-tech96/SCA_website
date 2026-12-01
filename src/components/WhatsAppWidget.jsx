@@ -11,13 +11,13 @@ function WhatsAppWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const [name, setName] = useState('')
   const [message, setMessage] = useState(
-    'Hello Sabira Computer Academy & Studio! I would like to know more about your courses and studio services.'
+    'Hello Smart Computer Academy & Studio! I would like to know more about your courses and studio services.'
   )
 
   const handleSend = (e) => {
     e.preventDefault()
     const formatted = name.trim()
-      ? `Hello Sabira Computer Academy & Studio!\nName: ${name.trim()}\nMessage: ${message.trim()}`
+      ? `Hello Smart Computer Academy & Studio!\nName: ${name.trim()}\nMessage: ${message.trim()}`
       : message.trim()
     window.open(buildWhatsAppUrl(formatted), '_blank', 'noopener,noreferrer')
   }
@@ -34,7 +34,7 @@ function WhatsAppWidget() {
             <div className="wa-header-info">
               <span className="wa-online-dot" aria-hidden="true" />
               <div>
-                <strong>Sabira Academy &amp; Studio</strong>
+                <strong>Smart Academy &amp; Studio</strong>
                 <span>WhatsApp Enquiry · Replies fast</span>
               </div>
             </div>
@@ -62,7 +62,7 @@ function WhatsAppWidget() {
                   className="wa-topic-chip"
                   onClick={() =>
                     setMessage(
-                      `Hello Sabira Computer Academy & Studio! I would like details about: ${topic}.`
+                      `Hello Smart Computer Academy & Studio! I would like details about: ${topic}.`
                     )
                   }
                 >

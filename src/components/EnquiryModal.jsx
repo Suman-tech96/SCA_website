@@ -45,7 +45,7 @@ function EnquiryModal({ topic, onClose }) {
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <span className="modal-badge">Sabira Computer Academy &amp; Studio</span>
+            <span className="modal-badge">Smart Computer Academy &amp; Studio</span>
             <h3 id="enquiry-modal-title">Enquire / Get a Quote</h3>
           </div>
           <button
@@ -68,7 +68,7 @@ function EnquiryModal({ topic, onClose }) {
             <div className="modal-footer">
               <a
                 href={buildWhatsAppUrl(
-                  `Hello Sabira Computer Academy & Studio!\nName: ${name}\nPhone: ${phone}\nInterested In: ${interest}${message ? `\nMessage: ${message}` : ''}`
+                  `Hello Smart Computer Academy & Studio!\nName: ${name}\nPhone: ${phone}\nInterested In: ${interest}${message ? `\nMessage: ${message}` : ''}`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

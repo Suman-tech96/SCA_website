@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import cofounderImg from '../assets/Cofounder.png'
 import { ACADEMY_HIGHLIGHTS, SITE_BRAND } from '../data/siteData'
 import { api } from '../services/api'
 
@@ -39,14 +40,46 @@ function AboutContactPage() {
       </section>
 
       <section className="about-contact-section">
+        <div className="container">
+          <div className="about-founder-card">
+            <div className="about-founder-photo-wrap">
+              <img
+                src={cofounderImg}
+                alt={`${SITE_BRAND.owner} — Founder of ${SITE_BRAND.fullName}`}
+                className="about-founder-photo"
+              />
+            </div>
+            <div className="about-founder-body">
+              <span className="modal-badge">Founder &amp; Director · Est. {SITE_BRAND.startedYear}</span>
+              <h2>{SITE_BRAND.owner}</h2>
+              <p className="about-founder-role">{SITE_BRAND.fullName} · Sabira, Odisha</p>
+              <p className="about-founder-quote">
+                &ldquo;Our goal since {SITE_BRAND.startedYear} has been simple: give every student
+                in {SITE_BRAND.areasServed} hands-on computer skills in{' '}
+                {SITE_BRAND.languages}, backed by real lab practice, personal attention, and
+                modern creative studio training.&rdquo;
+              </p>
+              <div className="about-founder-tags">
+                <span>18 Lab Computers</span>
+                <span>1 Theory + 1 Practical Lab</span>
+                <span>Odia &amp; English</span>
+                <span>Placement Support</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className="container about-contact-grid">
           <div className="about-column">
-            <h2>Our Mission &amp; Infrastructure</h2>
+            <h2>Our Story, Mission &amp; Infrastructure</h2>
             <p className="about-lead">
-              Sabira Computer Academy &amp; Studio is built to bridge practical digital skills
-              and modern creative media. Whether you are a student preparing for an office or IT
-              career, or a creator/business looking for professional video editing, our team
-              supports you with real tools and guidance.
+              Established in {SITE_BRAND.startedYear} and led by{' '}
+              <strong>{SITE_BRAND.owner}</strong>, {SITE_BRAND.fullName} bridges practical
+              computer education and creative media production. We teach in{' '}
+              <strong>{SITE_BRAND.languages}</strong> for learners across{' '}
+              {SITE_BRAND.areasServed}, while also running our in-house YouTube channels{' '}
+              <strong>HRUDAYARA GEETA</strong> (Music Production) and{' '}
+              <strong>NAGEN NEWS</strong> (News Updates).
             </p>
 
             <div className="about-points-list">
@@ -56,31 +89,6 @@ function AboutContactPage() {
                   <p>{item.description}</p>
                 </div>
               ))}
-            </div>
-
-            <div className="contact-info-box">
-              <h3>Visit or Reach Us</h3>
-              <p>
-                <strong>Address:</strong> {SITE_BRAND.address}
-              </p>
-              <p>
-                <strong>Phone:</strong>{' '}
-                <a href={`tel:${SITE_BRAND.phones[0]}`}>{SITE_BRAND.phones[0]}</a> /{' '}
-                <a href={`tel:${SITE_BRAND.phones[1]}`}>{SITE_BRAND.phones[1]}</a>
-              </p>
-              <p>
-                <strong>Email:</strong>{' '}
-                <a href={`mailto:${SITE_BRAND.email}`}>{SITE_BRAND.email}</a>
-              </p>
-              <p className="contact-hours">{SITE_BRAND.hours}</p>
-              <a
-                href={SITE_BRAND.mapUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contact-map-link"
-              >
-                Open in Google Maps →
-              </a>
             </div>
           </div>
 

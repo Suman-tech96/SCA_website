@@ -65,7 +65,7 @@ function HeroSection({ onOpenEnquiry }) {
           <div className="hero-copy">
             <span className="hero-pill-white">
               <span className="pill-dot" aria-hidden="true" />
-              Sabira Computer Academy &amp; Studio
+              Smart Computer Academy &amp; Studio
             </span>
 
             <h1 className="hero-title-ama">

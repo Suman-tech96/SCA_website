@@ -8,7 +8,7 @@ function TestimonialsSection() {
           <div>
             <h2>Feedback from Students, Parents &amp; Studio Clients</h2>
             <p className="section-subheading">
-              Trusted locally in Sabira for practical computer training and creative media services.
+              Trusted locally in Smart for practical computer training and creative media services.
             </p>
           </div>
         </div>

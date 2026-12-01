@@ -234,7 +234,7 @@ function AdminDashboardPage({ onAuthChange }) {
         setToken(res.token)
         setAdmin(res.user)
         setPassword('')
-        return 'Welcome back to Sabira Admin Console.'
+        return 'Welcome back to Smart Admin Console.'
       }
     )
   }
@@ -743,9 +743,9 @@ function AdminDashboardPage({ onAuthChange }) {
       {busyOverlayElement}
       <aside className={`dash-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
         <div className="dash-sidebar-header">
-          <img src={logoImg} alt="Sabira Logo" className="dash-sidebar-logo" />
+          <img src={logoImg} alt="Smart Logo" className="dash-sidebar-logo" />
           <div>
-            <strong>SABIRA</strong>
+            <strong>Smart</strong>
             <span>Admin Console</span>
           </div>
           <button
@@ -804,7 +804,7 @@ function AdminDashboardPage({ onAuthChange }) {
             </button>
             <div>
               <h1>{currentNav.label}</h1>
-              <p>Sabira Computer Academy &amp; Creative Studio</p>
+              <p>Smart Computer Academy &amp; Creative Studio</p>
             </div>
           </div>
 

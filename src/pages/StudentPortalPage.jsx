@@ -213,9 +213,9 @@ function StudentPortalPage({ onAuthChange }) {
         <div className="container">
           <div className="login-panel-card">
             <div className="login-panel-brand">
-              <img src={logoImg} alt="Sabira Computer Academy & Studio" className="login-panel-logo" />
+              <img src={logoImg} alt="Smart Computer Academy & Studio" className="login-panel-logo" />
               <div>
-                <span className="login-panel-kicker">Sabira Computer Academy &amp; Studio</span>
+                <span className="login-panel-kicker">Smart Computer Academy &amp; Studio</span>
                 <h1>Student Login</h1>
               </div>
             </div>
@@ -293,9 +293,9 @@ function StudentPortalPage({ onAuthChange }) {
     <div className="dash-shell">
       <aside className={`dash-sidebar ${sidebarOpen ? 'is-open' : ''}`}>
         <div className="dash-sidebar-header">
-          <img src={logoImg} alt="Sabira Logo" className="dash-sidebar-logo" />
+          <img src={logoImg} alt="Smart Logo" className="dash-sidebar-logo" />
           <div>
-            <strong>SABIRA</strong>
+            <strong>Smart</strong>
             <span>Student Portal</span>
           </div>
           <button
