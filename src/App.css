@@ -4088,3 +4088,11 @@ body,
 .alert-dismiss-btn:hover {
   opacity: 1;
 }
+
+/* Prevent File Inputs Overflowing Mobile Cards */
+.enquiry-form input[type='file'] {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

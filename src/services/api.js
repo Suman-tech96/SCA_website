@@ -81,12 +81,42 @@ export const api = {
     request(`/materials/${id}`, { method: 'PUT', token, body: formData, isFormData: true }),
   deleteMaterial: (token, id) => request(`/materials/${id}`, { method: 'DELETE', token }),
 
-  // Videos (Cloudinary)
+  // Videos (Cloudinary Direct + YouTube)
   listVideos: (query = '') => request(`/videos${query}`),
-  uploadVideo: (token, formData) =>
-    request('/videos', { method: 'POST', token, body: formData, isFormData: true }),
-  updateVideo: (token, id, formData) =>
-    request(`/videos/${id}`, { method: 'PUT', token, body: formData, isFormData: true }),
+  getVideoUploadSignature: (token, folder = 'video') =>
+    request(`/videos/upload-signature?folder=${folder}`, { token }),
+  uploadDirectToCloudinary: async (file, sigData, resourceType = 'video') => {
+    const fd = new FormData()
+    fd.append('file', file)
+    fd.append('api_key', sigData.apiKey)
+    fd.append('timestamp', String(sigData.timestamp))
+    fd.append('signature', sigData.signature)
+    fd.append('folder', sigData.folder)
+
+    const res = await fetch(
+      `https://api.cloudinary.com/v1_1/${sigData.cloudName}/${resourceType}/upload`,
+      { method: 'POST', body: fd }
+    )
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      throw new Error(data.error?.message || 'Cloudinary upload failed')
+    }
+    return data
+  },
+  uploadVideo: (token, payload) =>
+    request('/videos', {
+      method: 'POST',
+      token,
+      body: payload,
+      isFormData: payload instanceof FormData,
+    }),
+  updateVideo: (token, id, payload) =>
+    request(`/videos/${id}`, {
+      method: 'PUT',
+      token,
+      body: payload,
+      isFormData: payload instanceof FormData,
+    }),
   deleteVideo: (token, id) => request(`/videos/${id}`, { method: 'DELETE', token }),
 
   // Gallery (Cloudinary)

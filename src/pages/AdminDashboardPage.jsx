@@ -135,6 +135,7 @@ function AdminDashboardPage({ onAuthChange }) {
   const [vidYoutubeUrl, setVidYoutubeUrl] = useState('')
   const [vidFile, setVidFile] = useState(null)
   const [vidThumbFile, setVidThumbFile] = useState(null)
+  const [videoUploading, setVideoUploading] = useState(false)
 
   // Gallery CRUD form
   const [editingGalleryId, setEditingGalleryId] = useState(null)
@@ -398,39 +399,90 @@ function AdminDashboardPage({ onAuthChange }) {
     e.preventDefault()
     setError('')
     setStatusMsg('')
+    setVideoUploading(true)
     try {
-      const fd = new FormData()
-      fd.append('title', vidTitle)
-      fd.append('section', vidSection)
-      fd.append('category', vidCategory)
-      fd.append('course', vidCourse)
-      fd.append('sourceType', vidSourceType)
-      if (vidSourceType === 'youtube') {
-        fd.append('youtubeUrl', vidYoutubeUrl)
-      } else if (vidFile) {
-        fd.append('video', vidFile)
-      }
-      if (vidThumbFile) {
-        fd.append('thumbnail', vidThumbFile)
-      }
+      if (vidSourceType === 'cloudinary' && !editingVideoId && vidFile && vidThumbFile) {
+        let usedDirect = false
+        try {
+          const [vidSig, thumbSig] = await Promise.all([
+            api.getVideoUploadSignature(token, 'video'),
+            api.getVideoUploadSignature(token, 'thumbnail'),
+          ])
+          const [uploadedVid, uploadedThumb] = await Promise.all([
+            api.uploadDirectToCloudinary(vidFile, vidSig, 'video'),
+            api.uploadDirectToCloudinary(vidThumbFile, thumbSig, 'image'),
+          ])
+          const secs = Number(uploadedVid.duration) || 0
+          const duration =
+            secs > 0
+              ? `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(Math.floor(secs % 60)).padStart(2, '0')}`
+              : ''
 
-      if (editingVideoId) {
-        const res = await api.updateVideo(token, editingVideoId, fd)
-        setVideos((prev) => prev.map((v) => (v.id === editingVideoId ? res.video : v)))
-        setStatusMsg(`Updated video "${res.video.title}".`)
+          const res = await api.uploadVideo(token, {
+            title: vidTitle,
+            section: vidSection,
+            category: vidCategory,
+            course: vidCourse,
+            sourceType: 'cloudinary',
+            videoUrl: uploadedVid.secure_url,
+            thumbnailUrl: uploadedThumb.secure_url,
+            cloudinaryPublicId: uploadedVid.public_id,
+            duration,
+          })
+          setVideos((prev) => [res.video, ...prev])
+          setStatusMsg(`Uploaded video "${res.video.title}" with thumbnail.`)
+          usedDirect = true
+        } catch (directErr) {
+          if (!String(directErr.message).includes('Route not found')) {
+            throw directErr
+          }
+        }
+
+        if (!usedDirect) {
+          const fd = new FormData()
+          fd.append('title', vidTitle)
+          fd.append('section', vidSection)
+          fd.append('category', vidCategory)
+          fd.append('course', vidCourse)
+          fd.append('sourceType', 'cloudinary')
+          fd.append('video', vidFile)
+          fd.append('thumbnail', vidThumbFile)
+          const res = await api.uploadVideo(token, fd)
+          setVideos((prev) => [res.video, ...prev])
+          setStatusMsg(`Uploaded video "${res.video.title}" with thumbnail.`)
+        }
       } else {
-        const res = await api.uploadVideo(token, fd)
-        setVideos((prev) => [res.video, ...prev])
-        setStatusMsg(
-          vidSourceType === 'youtube'
-            ? `Added YouTube video "${res.video.title}" with thumbnail.`
-            : `Uploaded video "${res.video.title}" with thumbnail.`
-        )
+        const fd = new FormData()
+        fd.append('title', vidTitle)
+        fd.append('section', vidSection)
+        fd.append('category', vidCategory)
+        fd.append('course', vidCourse)
+        fd.append('sourceType', vidSourceType)
+        if (vidSourceType === 'youtube') {
+          fd.append('youtubeUrl', vidYoutubeUrl)
+        } else if (vidFile) {
+          fd.append('video', vidFile)
+        }
+        if (vidThumbFile) {
+          fd.append('thumbnail', vidThumbFile)
+        }
+
+        if (editingVideoId) {
+          const res = await api.updateVideo(token, editingVideoId, fd)
+          setVideos((prev) => prev.map((v) => (v.id === editingVideoId ? res.video : v)))
+          setStatusMsg(`Updated video "${res.video.title}".`)
+        } else {
+          const res = await api.uploadVideo(token, fd)
+          setVideos((prev) => [res.video, ...prev])
+          setStatusMsg(`Added YouTube video "${res.video.title}" with thumbnail.`)
+        }
       }
       resetVideoForm()
       refreshDashboard()
     } catch (err) {
       setError(err.message)
+    } finally {
+      setVideoUploading(false)
     }
   }
 
@@ -1409,8 +1461,12 @@ function AdminDashboardPage({ onAuthChange }) {
                     </div>
                   )}
 
-                  <button type="submit" className="btn-primary-blue">
-                    {editingVideoId ? 'Save Video Changes' : 'Publish Video'}
+                  <button type="submit" className="btn-primary-blue" disabled={videoUploading}>
+                    {videoUploading
+                      ? 'Uploading to Cloudinary...'
+                      : editingVideoId
+                        ? 'Save Video Changes'
+                        : 'Publish Video'}
                   </button>
                 </form>
               ) : (
