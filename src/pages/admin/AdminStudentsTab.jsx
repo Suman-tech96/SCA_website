@@ -16,6 +16,10 @@ function AdminStudentsTab({
   selectableCourseNames,
   stuPhone,
   setStuPhone,
+  stuParentName,
+  setStuParentName,
+  stuParentPhone,
+  setStuParentPhone,
   stuBatch,
   setStuBatch,
   stuEmail,
@@ -73,12 +77,22 @@ function AdminStudentsTab({
           </div>
           <div className="crud-form-row-2">
             <label>
-              <span>Phone</span>
-              <input type="tel" value={stuPhone} onChange={(e) => setStuPhone(e.target.value)} />
+              <span>Student Phone</span>
+              <input type="tel" placeholder="e.g. 9876543210" value={stuPhone} onChange={(e) => setStuPhone(e.target.value)} />
             </label>
             <label>
               <span>Batch</span>
               <input type="text" value={stuBatch} onChange={(e) => setStuBatch(e.target.value)} />
+            </label>
+          </div>
+          <div className="crud-form-row-2">
+            <label>
+              <span>Parent / Guardian Name</span>
+              <input type="text" placeholder="Enter father / mother name" value={stuParentName} onChange={(e) => setStuParentName(e.target.value)} />
+            </label>
+            <label>
+              <span>Parent Phone Number</span>
+              <input type="tel" placeholder="Enter parent contact number" value={stuParentPhone} onChange={(e) => setStuParentPhone(e.target.value)} />
             </label>
           </div>
           <div className="crud-form-row-2">
@@ -110,25 +124,41 @@ function AdminStudentsTab({
               <table className="admin-data-table">
                 <thead>
                   <tr>
+                    <th>Sl. No</th>
                     <th>Student ID</th>
-                    <th>Name</th>
+                    <th>Student</th>
                     <th>Course</th>
-                    <th>Batch</th>
-                    <th>Email</th>
-                    <th>Phone</th>
+                    <th>Contact</th>
+                    <th>Parent / Guardian</th>
                     <th>Status</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredStudents.map((s) => (
+                  {filteredStudents.map((s, idx) => (
                     <tr key={s.id}>
-                      <td><strong>{s.studentId}</strong></td>
-                      <td>{s.name}</td>
+                      <td className="nowrap-cell"><strong>{idx + 1}</strong></td>
+                      <td className="nowrap-cell"><strong>{s.studentId}</strong></td>
+                      <td>
+                        <strong>{s.name}</strong>
+                        <div className="table-subtext">{s.batch}</div>
+                      </td>
                       <td>{s.course}</td>
-                      <td>{s.batch}</td>
-                      <td>{s.email || '—'}</td>
-                      <td>{s.phone || '—'}</td>
+                      <td>
+                        {s.phone && <div>{s.phone}</div>}
+                        {s.email && <div className="table-subtext">{s.email}</div>}
+                        {!s.phone && !s.email && '—'}
+                      </td>
+                      <td>
+                        {s.parentName || s.parentPhone ? (
+                          <div>
+                            <strong>{s.parentName || '—'}</strong>
+                            {s.parentPhone && <div className="table-subtext">{s.parentPhone}</div>}
+                          </div>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                       <td>
                         <span className={`status-chip ${s.isActive ? 'is-active' : 'is-inactive'}`}>
                           {s.isActive ? 'Active' : 'Inactive'}
@@ -144,6 +174,8 @@ function AdminStudentsTab({
                               setStuName(s.name)
                               setStuCourse(s.course)
                               setStuPhone(s.phone || '')
+                              setStuParentName(s.parentName || '')
+                              setStuParentPhone(s.parentPhone || '')
                               setStuEmail(s.email || '')
                               setStuBatch(s.batch || 'Regular')
                               setStuPass('')

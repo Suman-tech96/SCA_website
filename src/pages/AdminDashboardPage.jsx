@@ -62,6 +62,8 @@ function AdminDashboardPage({ onAuthChange }) {
   const [stuName, setStuName] = useState('')
   const [stuCourse, setStuCourse] = useState(COURSES[0].title)
   const [stuPhone, setStuPhone] = useState('')
+  const [stuParentName, setStuParentName] = useState('')
+  const [stuParentPhone, setStuParentPhone] = useState('')
   const [stuEmail, setStuEmail] = useState('')
   const [stuBatch, setStuBatch] = useState('Morning 9 AM')
   const [stuPass, setStuPass] = useState('')
@@ -318,6 +320,8 @@ function AdminDashboardPage({ onAuthChange }) {
     setEditingStudentId(null)
     setStuName('')
     setStuPhone('')
+    setStuParentName('')
+    setStuParentPhone('')
     setStuEmail('')
     setStuBatch('Morning 9 AM')
     setStuPass('')
@@ -339,6 +343,8 @@ function AdminDashboardPage({ onAuthChange }) {
             name: stuName,
             course: stuCourse,
             phone: stuPhone,
+            parentName: stuParentName,
+            parentPhone: stuParentPhone,
             email: stuEmail || undefined,
             batch: stuBatch,
             password: stuPass || undefined,
@@ -350,6 +356,8 @@ function AdminDashboardPage({ onAuthChange }) {
             name: stuName,
             course: stuCourse,
             phone: stuPhone,
+            parentName: stuParentName,
+            parentPhone: stuParentPhone,
             email: stuEmail || undefined,
             batch: stuBatch,
             password: stuPass,
@@ -950,6 +958,10 @@ function AdminDashboardPage({ onAuthChange }) {
               selectableCourseNames={selectableCourseNames}
               stuPhone={stuPhone}
               setStuPhone={setStuPhone}
+              stuParentName={stuParentName}
+              setStuParentName={setStuParentName}
+              stuParentPhone={stuParentPhone}
+              setStuParentPhone={setStuParentPhone}
               stuBatch={stuBatch}
               setStuBatch={setStuBatch}
               stuEmail={stuEmail}

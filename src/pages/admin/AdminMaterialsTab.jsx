@@ -106,6 +106,7 @@ function AdminMaterialsTab({
               <table className="admin-data-table">
                 <thead>
                   <tr>
+                    <th>Sl. No</th>
                     <th>Title</th>
                     <th>Course</th>
                     <th>Category</th>
@@ -113,8 +114,9 @@ function AdminMaterialsTab({
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredMaterials.map((m) => (
+                  {filteredMaterials.map((m, idx) => (
                     <tr key={m.id}>
+                      <td className="nowrap-cell"><strong>{idx + 1}</strong></td>
                       <td>
                         <strong>{m.title}</strong>
                         {m.description && (

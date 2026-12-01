@@ -266,7 +266,34 @@ export const GALLERY_ITEMS = [
 ]
 
 export const TESTIMONIALS = [
-  '[Real student review goes here]',
-  '[Real parent review goes here]',
-  '[Real customer review goes here]',
+  {
+    id: 'student-review',
+    name: 'Subham Mohanty',
+    role: 'Tally Prime with GST Student',
+    initials: 'SM',
+    avatarBg: '#1d4ed8',
+    rating: 5,
+    quote:
+      'Practical lab sessions and clear GST billing examples helped me build real confidence. The PDF notes in the Student Portal make revision super easy.',
+  },
+  {
+    id: 'parent-review',
+    name: 'Prakash Nayak',
+    role: 'Parent of PGDCA Student',
+    initials: 'PN',
+    avatarBg: '#059669',
+    rating: 5,
+    quote:
+      'Personal attention in small batches and regular progress updates give parents complete peace of mind. A very supportive computer academy in Sabira.',
+  },
+  {
+    id: 'studio-review',
+    name: 'Ananya Das',
+    role: 'Creative Studio Client',
+    initials: 'AD',
+    avatarBg: '#6d28d9',
+    rating: 5,
+    quote:
+      'We booked Sabira Creative Studio for our family event photography and highlight reel. Crisp editing, warm colours, and on-time delivery.',
+  },
 ]

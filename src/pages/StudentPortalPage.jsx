@@ -36,18 +36,11 @@ function StudentSidebarIcon({ id }) {
           <polyline points="14 2 14 8 20 8" />
         </svg>
       )
-    case 'certificates':
+    default:
       return (
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="8" r="6" />
           <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-        </svg>
-      )
-    default:
-      return (
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <polygon points="23 7 16 12 23 17 23 7" />
-          <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
         </svg>
       )
   }
@@ -59,7 +52,6 @@ function StudentPortalPage({ onAuthChange }) {
   const [student, setStudent] = useState(null)
   const [authChecking, setAuthChecking] = useState(() => Boolean(localStorage.getItem(STUDENT_TOKEN_KEY)))
   const [materials, setMaterials] = useState([])
-  const [videos, setVideos] = useState([])
   const [certificates, setCertificates] = useState([])
   const [courses, setCourses] = useState([])
   const [identifier, setIdentifier] = useState('')
@@ -71,7 +63,6 @@ function StudentPortalPage({ onAuthChange }) {
   const [downloadingId, setDownloadingId] = useState('')
   const [materialSearch, setMaterialSearch] = useState('')
   const [materialCategory, setMaterialCategory] = useState('All')
-  const [videoSearch, setVideoSearch] = useState('')
   const [activeTab, setActiveTab] = useState('overview')
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -103,16 +94,14 @@ function StudentPortalPage({ onAuthChange }) {
         return
       }
 
-      const [matRes, vidRes, certRes, crsRes] = await Promise.allSettled([
+      const [matRes, certRes, crsRes] = await Promise.allSettled([
         api.listMaterials(token),
-        api.listVideos('?section=Academy'),
         api.listCertificates(token),
         api.listCourses(),
       ])
 
       if (!active) return
       if (matRes.status === 'fulfilled') setMaterials(matRes.value.materials || [])
-      if (vidRes.status === 'fulfilled') setVideos(vidRes.value.videos || [])
       if (certRes.status === 'fulfilled') setCertificates(certRes.value.certificates || [])
       if (crsRes.status === 'fulfilled') setCourses(crsRes.value.courses || [])
     }
@@ -128,14 +117,12 @@ function StudentPortalPage({ onAuthChange }) {
     setRefreshing(true)
     setPortalError('')
     try {
-      const [matRes, vidRes, certRes, crsRes] = await Promise.allSettled([
+      const [matRes, certRes, crsRes] = await Promise.allSettled([
         api.listMaterials(token),
-        api.listVideos('?section=Academy'),
         api.listCertificates(token),
         api.listCourses(),
       ])
       if (matRes.status === 'fulfilled') setMaterials(matRes.value.materials || [])
-      if (vidRes.status === 'fulfilled') setVideos(vidRes.value.videos || [])
       if (certRes.status === 'fulfilled') setCertificates(certRes.value.certificates || [])
       if (crsRes.status === 'fulfilled') setCourses(crsRes.value.courses || [])
     } catch (err) {
@@ -191,12 +178,10 @@ function StudentPortalPage({ onAuthChange }) {
     setToken('')
     setStudent(null)
     setMaterials([])
-    setVideos([])
     setCertificates([])
     setCourses([])
     setMaterialSearch('')
     setMaterialCategory('All')
-    setVideoSearch('')
     setActiveTab('overview')
     setSidebarOpen(false)
     setError('')
@@ -291,23 +276,9 @@ function StudentPortalPage({ onAuthChange }) {
     return matchesCategory && matchesQuery
   })
 
-  const myCourseVideos = videos.filter(
-    (v) => !v.course || normalizeText(v.course) === studentCourseKey
-  )
-  const filteredVideos = myCourseVideos.filter((v) => {
-    const q = normalizeText(videoSearch)
-    return (
-      !q ||
-      normalizeText(v.title).includes(q) ||
-      normalizeText(v.description).includes(q) ||
-      normalizeText(v.category).includes(q)
-    )
-  })
-
   const navItems = [
     { id: 'overview', label: 'Dashboard', count: null },
     { id: 'materials', label: 'Study Materials', count: myCourseMaterials.length },
-    { id: 'videos', label: 'Lecture Videos', count: myCourseVideos.length },
     { id: 'certificates', label: 'Certificates', count: certificates.length },
   ]
 
@@ -433,11 +404,6 @@ function StudentPortalPage({ onAuthChange }) {
                   <strong className="dash-kpi-value text-blue">{myCourseMaterials.length}</strong>
                   <span className="dash-kpi-sub">Open study materials →</span>
                 </button>
-                <button type="button" className="dash-kpi-card" onClick={() => selectTab('videos')}>
-                  <span className="dash-kpi-label">Lecture Videos</span>
-                  <strong className="dash-kpi-value text-purple">{myCourseVideos.length}</strong>
-                  <span className="dash-kpi-sub">Watch recorded lessons →</span>
-                </button>
                 <button type="button" className="dash-kpi-card" onClick={() => selectTab('certificates')}>
                   <span className="dash-kpi-label">My Certificates</span>
                   <strong className="dash-kpi-value text-orange">{certificates.length}</strong>
@@ -484,6 +450,18 @@ function StudentPortalPage({ onAuthChange }) {
                         <strong>{student.phone}</strong>
                       </li>
                     )}
+                    {student.parentName && (
+                      <li>
+                        <span>Parent / Guardian:</span>
+                        <strong>{student.parentName}</strong>
+                      </li>
+                    )}
+                    {student.parentPhone && (
+                      <li>
+                        <span>Parent Phone:</span>
+                        <strong>{student.parentPhone}</strong>
+                      </li>
+                    )}
                   </ul>
                 </div>
 
@@ -522,15 +500,12 @@ function StudentPortalPage({ onAuthChange }) {
                     </>
                   ) : (
                     <p className="portal-desc">
-                      You are enrolled in <strong>{student.course}</strong> ({student.batch}). Use the tabs on the left to access your PDFs, lecture videos, and certificates.
+                      You are enrolled in <strong>{student.course}</strong> ({student.batch}). Use the tabs on the left to access your PDFs and certificates.
                     </p>
                   )}
                   <div className="dash-quick-actions" style={{ marginTop: '14px' }}>
                     <button type="button" className="btn-primary-blue" onClick={() => selectTab('materials')}>
                       Open Study PDFs
-                    </button>
-                    <button type="button" className="btn-outline-blue" onClick={() => selectTab('videos')}>
-                      Watch Videos
                     </button>
                     <button type="button" className="btn-outline-blue" onClick={() => selectTab('certificates')}>
                       Certificates
@@ -615,68 +590,6 @@ function StudentPortalPage({ onAuthChange }) {
                       </article>
                     )
                   })}
-                </div>
-              )}
-            </div>
-          )}
-
-          {activeTab === 'videos' && (
-            <div className="portal-block" style={{ marginTop: 0 }}>
-              <div className="section-header-row">
-                <div>
-                  <h3>Academy Lecture Videos</h3>
-                  <p className="section-subheading">
-                    Recorded lessons and practical sessions for {student.course}.
-                  </p>
-                </div>
-              </div>
-
-              <div className="portal-toolbar">
-                <input
-                  type="search"
-                  className="crud-search-input"
-                  placeholder="Search lecture videos..."
-                  value={videoSearch}
-                  onChange={(e) => setVideoSearch(e.target.value)}
-                />
-              </div>
-
-              {filteredVideos.length === 0 ? (
-                <p className="portal-empty">
-                  {myCourseVideos.length === 0
-                    ? `No academy lecture videos uploaded yet for ${student.course}.`
-                    : 'No lecture videos match your search.'}
-                </p>
-              ) : (
-                <div className="portal-cards-grid">
-                  {filteredVideos.map((vid) => (
-                    <article key={vid.id} className="portal-item-card">
-                      <div className="portal-card-top">
-                        <span className="modal-badge modal-badge-purple">{vid.category}</span>
-                        {vid.duration && <span className="portal-file-meta">{vid.duration}</span>}
-                      </div>
-                      <h4>{vid.title}</h4>
-                      {vid.course && <p className="course-meta">{vid.course}</p>}
-                      {vid.description && <p className="portal-desc">{vid.description}</p>}
-                      {vid.youtubeId ? (
-                        <div className="youtube-embed-wrap" style={{ marginBottom: 0 }}>
-                          <iframe
-                            title={vid.title}
-                            src={`https://www.youtube.com/embed/${vid.youtubeId}`}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                          />
-                        </div>
-                      ) : (
-                        <video
-                          controls
-                          poster={vid.thumbnailUrl || undefined}
-                          className="portal-video-player"
-                          src={vid.videoUrl}
-                        />
-                      )}
-                    </article>
-                  ))}
                 </div>
               )}
             </div>

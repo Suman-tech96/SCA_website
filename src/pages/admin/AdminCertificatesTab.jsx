@@ -172,6 +172,7 @@ function AdminCertificatesTab({
               <table className="admin-data-table">
                 <thead>
                   <tr>
+                    <th>Sl. No</th>
                     <th>Cert No</th>
                     <th>Student ID</th>
                     <th>Student Name</th>
@@ -182,8 +183,9 @@ function AdminCertificatesTab({
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredCertificates.map((c) => (
+                  {filteredCertificates.map((c, idx) => (
                     <tr key={c.id}>
+                      <td className="nowrap-cell"><strong>{idx + 1}</strong></td>
                       <td><strong>{c.certificateNo}</strong></td>
                       <td>{c.studentId}</td>
                       <td>{c.studentName}</td>
