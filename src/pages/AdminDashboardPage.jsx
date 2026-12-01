@@ -59,6 +59,13 @@ function SidebarIcon({ id }) {
           <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
         </svg>
       )
+    case 'certificates':
+      return (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="6" />
+          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+        </svg>
+      )
     default:
       return (
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -91,6 +98,7 @@ function AdminDashboardPage({ onAuthChange }) {
   const [videos, setVideos] = useState([])
   const [videoListTab, setVideoListTab] = useState('youtube')
   const [galleryPhotos, setGalleryPhotos] = useState([])
+  const [certificates, setCertificates] = useState([])
   const [dashboardData, setDashboardData] = useState(null)
   const [breakdownChart, setBreakdownChart] = useState('studentsByCourse')
 
@@ -144,6 +152,17 @@ function AdminDashboardPage({ onAuthChange }) {
   const [galCaption, setGalCaption] = useState('')
   const [galFile, setGalFile] = useState(null)
 
+  // Certificate CRUD form
+  const [editingCertId, setEditingCertId] = useState(null)
+  const [certNo, setCertNo] = useState('')
+  const [certStudentId, setCertStudentId] = useState('')
+  const [certStudentName, setCertStudentName] = useState('')
+  const [certCourse, setCertCourse] = useState(COURSES[0].title)
+  const [certGrade, setCertGrade] = useState('A+')
+  const [certIssueDate, setCertIssueDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [certRemarks, setCertRemarks] = useState('')
+  const [certFile, setCertFile] = useState(null)
+
   // Replace credentials form
   const [currPass, setCurrPass] = useState('')
   const [newName, setNewName] = useState('')
@@ -164,37 +183,51 @@ function AdminDashboardPage({ onAuthChange }) {
 
     async function fetchAdminData() {
       try {
-        const [meRes, dashRes, crsRes, stuRes, matRes, vidRes, galRes, hlthRes] =
-          await Promise.all([
-            api.getAdminMe(token),
-            api.getAdminDashboard(token),
-            api.listCourses(),
-            api.listStudents(token),
-            api.listMaterials(token),
-            api.listVideos(),
-            api.listGallery(),
-            api.getHealth().catch(() => null),
-          ])
+        const meRes = await api.getAdminMe(token)
         if (!active) return
         setAdmin(meRes.user)
-        setDashboardData(dashRes)
-        setHealthInfo(hlthRes)
-        const loadedCourses = crsRes.courses || []
+      } catch (err) {
+        if (!active) return
+        if (err?.status === 401 || err?.status === 403) {
+          localStorage.removeItem(ADMIN_TOKEN_KEY)
+          setToken('')
+          setAdmin(null)
+        }
+        return
+      }
+
+      const [dashRes, crsRes, stuRes, matRes, vidRes, galRes, certRes, hlthRes] =
+        await Promise.allSettled([
+          api.getAdminDashboard(token),
+          api.listCourses(),
+          api.listStudents(token),
+          api.listMaterials(token),
+          api.listVideos(),
+          api.listGallery(),
+          api.listCertificates(token),
+          api.getHealth(),
+        ])
+
+      if (!active) return
+
+      if (dashRes.status === 'fulfilled') setDashboardData(dashRes.value)
+      if (hlthRes.status === 'fulfilled') setHealthInfo(hlthRes.value)
+
+      if (crsRes.status === 'fulfilled') {
+        const loadedCourses = crsRes.value.courses || []
         setCourses(loadedCourses)
         if (loadedCourses.length > 0) {
           setMatCourseId(loadedCourses[0].id)
           setStuCourse(loadedCourses[0].title)
+          setCertCourse(loadedCourses[0].title)
         }
-        setStudents(stuRes.students || [])
-        setMaterials(matRes.materials || [])
-        setVideos(vidRes.videos || [])
-        setGalleryPhotos(galRes.photos || [])
-      } catch {
-        if (!active) return
-        localStorage.removeItem(ADMIN_TOKEN_KEY)
-        setToken('')
-        setAdmin(null)
       }
+
+      if (stuRes.status === 'fulfilled') setStudents(stuRes.value.students || [])
+      if (matRes.status === 'fulfilled') setMaterials(matRes.value.materials || [])
+      if (vidRes.status === 'fulfilled') setVideos(vidRes.value.videos || [])
+      if (galRes.status === 'fulfilled') setGalleryPhotos(galRes.value.photos || [])
+      if (certRes.status === 'fulfilled') setCertificates(certRes.value.certificates || [])
     }
 
     fetchAdminData()
@@ -227,15 +260,26 @@ function AdminDashboardPage({ onAuthChange }) {
     }
   }
 
-  const handleLogout = async () => {
-    try {
-      if (token) await api.adminLogout(token)
-    } catch {
-      // ignore
-    }
+  const handleLogout = () => {
+    const currentToken = token
     localStorage.removeItem(ADMIN_TOKEN_KEY)
     setToken('')
     setAdmin(null)
+    setActiveTab('overview')
+    setSidebarOpen(false)
+    setFormOpen(false)
+    setError('')
+    setStatusMsg('')
+    setCourses([])
+    setStudents([])
+    setMaterials([])
+    setVideos([])
+    setGalleryPhotos([])
+    setCertificates([])
+    setDashboardData(null)
+    if (currentToken) {
+      api.adminLogout(currentToken).catch(() => {})
+    }
   }
 
   const resetCourseForm = () => {
@@ -495,6 +539,53 @@ function AdminDashboardPage({ onAuthChange }) {
     setFormOpen(false)
   }
 
+  const resetCertForm = () => {
+    setEditingCertId(null)
+    setCertNo('')
+    setCertStudentId('')
+    setCertStudentName('')
+    setCertGrade('A+')
+    setCertIssueDate(new Date().toISOString().slice(0, 10))
+    setCertRemarks('')
+    setCertFile(null)
+    setFormOpen(false)
+  }
+
+  const handleSaveCertificate = async (e) => {
+    e.preventDefault()
+    setError('')
+    setStatusMsg('')
+    try {
+      const fd = new FormData()
+      if (certNo.trim()) fd.append('certificateNo', certNo.trim())
+      fd.append('studentId', certStudentId)
+      fd.append('studentName', certStudentName)
+      fd.append('course', certCourse)
+      fd.append('grade', certGrade)
+      fd.append('issueDate', certIssueDate)
+      fd.append('remarks', certRemarks)
+      if (certFile) fd.append('file', certFile)
+
+      if (editingCertId) {
+        const res = await api.updateCertificate(token, editingCertId, fd)
+        setCertificates((prev) =>
+          prev.map((c) => (c.id === editingCertId ? res.certificate : c))
+        )
+        setStatusMsg(`Updated certificate ${res.certificate.certificateNo}.`)
+      } else {
+        const res = await api.uploadCertificate(token, fd)
+        setCertificates((prev) => [res.certificate, ...prev])
+        setStatusMsg(
+          `Issued certificate ${res.certificate.certificateNo} for ${res.certificate.studentName} (${res.certificate.studentId}).`
+        )
+      }
+      resetCertForm()
+      refreshDashboard()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
   const handleSaveGallery = async (e) => {
     e.preventDefault()
     setError('')
@@ -604,6 +695,7 @@ function AdminDashboardPage({ onAuthChange }) {
     { id: 'students', label: 'Students', count: students.length },
     { id: 'gallery', label: 'Gallery', count: galleryPhotos.length },
     { id: 'videos', label: 'Videos', count: videos.length },
+    { id: 'certificates', label: 'Certificates', count: certificates.length },
     { id: 'account', label: 'Settings', count: null },
   ]
 
@@ -637,6 +729,14 @@ function AdminDashboardPage({ onAuthChange }) {
   )
   const filteredGallery = galleryPhotos.filter(
     (g) => !query || g.title.toLowerCase().includes(query) || g.category.toLowerCase().includes(query)
+  )
+  const filteredCertificates = certificates.filter(
+    (c) =>
+      !query ||
+      c.certificateNo.toLowerCase().includes(query) ||
+      c.studentId.toLowerCase().includes(query) ||
+      c.studentName.toLowerCase().includes(query) ||
+      c.course.toLowerCase().includes(query)
   )
 
   return (
@@ -774,6 +874,13 @@ function AdminDashboardPage({ onAuthChange }) {
                   </strong>
                   <span className="dash-kpi-sub">Upload videos →</span>
                 </button>
+                <button type="button" className="dash-kpi-card" onClick={() => selectTab('certificates')}>
+                  <span className="dash-kpi-label">Certificates</span>
+                  <strong className="dash-kpi-value text-emerald">
+                    {dashboardData?.totals?.certificates ?? certificates.length}
+                  </strong>
+                  <span className="dash-kpi-sub">Issue &amp; manage certificates →</span>
+                </button>
               </div>
 
               <div className="dash-charts-grid">
@@ -837,6 +944,9 @@ function AdminDashboardPage({ onAuthChange }) {
                     </button>
                     <button type="button" className="btn-outline-blue" onClick={() => selectTab('videos', true)}>
                       + Add Video
+                    </button>
+                    <button type="button" className="btn-outline-blue" onClick={() => selectTab('certificates', true)}>
+                      + Issue Certificate
                     </button>
                   </div>
                 </div>
@@ -1660,6 +1770,226 @@ function AdminDashboardPage({ onAuthChange }) {
                           </div>
                         </article>
                       ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'certificates' && (
+            <div className="dash-fullpage-section">
+              <div className="dash-section-toolbar">
+                <input
+                  type="search"
+                  className="crud-search-input"
+                  placeholder="Search certificates by ID, student name, course, or cert no..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn-add-plus"
+                  onClick={() => {
+                    if (formOpen) resetCertForm()
+                    else setFormOpen(true)
+                  }}
+                >
+                  <span aria-hidden="true">{formOpen ? '←' : '+'}</span>
+                  <span>{formOpen ? 'Back to Certificates' : 'Add Certificate'}</span>
+                </button>
+              </div>
+
+              {formOpen ? (
+                <form className="contact-form-card enquiry-form dash-fullpage-form" onSubmit={handleSaveCertificate}>
+                  <div className="crud-form-head">
+                    <h3>{editingCertId ? 'Edit Student Certificate' : 'Issue & Upload Certificate'}</h3>
+                    <button type="button" className="crud-cancel-link" onClick={resetCertForm}>
+                      Cancel
+                    </button>
+                  </div>
+                  {students.length > 0 && (
+                    <label>
+                      <span>Quick-Fill from Registered Student (Optional)</span>
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          const selected = students.find((s) => s.studentId === e.target.value)
+                          if (selected) {
+                            setCertStudentId(selected.studentId)
+                            setCertStudentName(selected.name)
+                            setCertCourse(selected.course)
+                          }
+                        }}
+                      >
+                        <option value="">-- Select registered student to auto-fill --</option>
+                        {students.map((s) => (
+                          <option key={s.id} value={s.studentId}>
+                            {s.studentId} — {s.name} ({s.course})
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <div className="crud-form-row-2">
+                    <label>
+                      <span>Student ID</span>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. SCA-2026-0001"
+                        value={certStudentId}
+                        onChange={(e) => setCertStudentId(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      <span>Student Full Name</span>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Enter student full name"
+                        value={certStudentName}
+                        onChange={(e) => setCertStudentName(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <div className="crud-form-row-2">
+                    <label>
+                      <span>Course</span>
+                      <select value={certCourse} onChange={(e) => setCertCourse(e.target.value)}>
+                        {selectableCourseNames.map((name) => (
+                          <option key={name} value={name}>{name}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <span>Certificate Number (Optional — auto-generated if blank)</span>
+                      <input
+                        type="text"
+                        placeholder="e.g. SCA-CERT-2026-0001"
+                        value={certNo}
+                        onChange={(e) => setCertNo(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <div className="crud-form-row-2">
+                    <label>
+                      <span>Grade / Result</span>
+                      <input
+                        type="text"
+                        placeholder="e.g. A+ / Distinction"
+                        value={certGrade}
+                        onChange={(e) => setCertGrade(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      <span>Issue Date</span>
+                      <input
+                        type="date"
+                        value={certIssueDate}
+                        onChange={(e) => setCertIssueDate(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <label>
+                    <span>Remarks (Optional)</span>
+                    <input
+                      type="text"
+                      placeholder="e.g. Completed with 94% practical score"
+                      value={certRemarks}
+                      onChange={(e) => setCertRemarks(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    <span>Certificate File {editingCertId ? '(optional to replace)' : '(PDF, JPG, PNG, WebP)'}</span>
+                    <input
+                      type="file"
+                      accept=".pdf,application/pdf,image/*"
+                      required={!editingCertId}
+                      onChange={(e) => setCertFile(e.target.files?.[0] || null)}
+                    />
+                  </label>
+                  <button type="submit" className="btn-primary-blue">
+                    {editingCertId ? 'Save Certificate Changes' : 'Upload & Issue Certificate'}
+                  </button>
+                </form>
+              ) : (
+                <div className="portal-list-panel">
+                  {filteredCertificates.length === 0 ? (
+                    <p className="portal-empty">No certificates issued yet. Click &quot;+ Add Certificate&quot; to upload one.</p>
+                  ) : (
+                    <div className="admin-table-wrap">
+                      <table className="admin-data-table">
+                        <thead>
+                          <tr>
+                            <th>Cert No</th>
+                            <th>Student ID</th>
+                            <th>Student Name</th>
+                            <th>Course</th>
+                            <th>Grade</th>
+                            <th>Issue Date</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredCertificates.map((c) => (
+                            <tr key={c.id}>
+                              <td><strong>{c.certificateNo}</strong></td>
+                              <td>{c.studentId}</td>
+                              <td>{c.studentName}</td>
+                              <td>{c.course}</td>
+                              <td>{c.grade || 'A+'}</td>
+                              <td>{c.issueDate ? String(c.issueDate).slice(0, 10) : '-'}</td>
+                              <td>
+                                <div className="admin-actions-row">
+                                  <a
+                                    href={c.fileUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="btn-action-open"
+                                  >
+                                    Open
+                                  </a>
+                                  <button
+                                    type="button"
+                                    className="btn-action-edit"
+                                    onClick={() => {
+                                      setEditingCertId(c.id)
+                                      setCertNo(c.certificateNo || '')
+                                      setCertStudentId(c.studentId || '')
+                                      setCertStudentName(c.studentName || '')
+                                      setCertCourse(c.course || selectableCourseNames[0])
+                                      setCertGrade(c.grade || 'A+')
+                                      setCertIssueDate(c.issueDate ? String(c.issueDate).slice(0, 10) : '')
+                                      setCertRemarks(c.remarks || '')
+                                      setCertFile(null)
+                                      setFormOpen(true)
+                                    }}
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn-action-delete"
+                                    onClick={async () => {
+                                      try {
+                                        await api.deleteCertificate(token, c.id)
+                                        setCertificates((prev) => prev.filter((item) => item.id !== c.id))
+                                        setStatusMsg(`Certificate "${c.certificateNo}" has been deleted.`)
+                                        refreshDashboard()
+                                      } catch (err) {
+                                        setError(err.message)
+                                      }
+                                    }}
+                                  >
+                                    Delete
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   )}
                 </div>

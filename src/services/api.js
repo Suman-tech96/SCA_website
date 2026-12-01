@@ -26,7 +26,9 @@ async function request(path, { method = 'GET', body, token, isFormData = false }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
     const details = Array.isArray(data.details) ? ` (${data.details.join(', ')})` : ''
-    throw new Error((data.error || 'Request failed') + details)
+    const err = new Error((data.error || 'Request failed') + details)
+    err.status = res.status
+    throw err
   }
   return data
 }
@@ -129,4 +131,12 @@ export const api = {
 
   // Enquiries (Official Email)
   submitEnquiry: (payload) => request('/enquiries', { method: 'POST', body: payload }),
+
+  // Certificates (Cloudinary PDF/Image + Student Portal)
+  listCertificates: (token, query = '') => request(`/certificates${query}`, { token }),
+  uploadCertificate: (token, formData) =>
+    request('/certificates', { method: 'POST', token, body: formData, isFormData: true }),
+  updateCertificate: (token, id, formData) =>
+    request(`/certificates/${id}`, { method: 'PUT', token, body: formData, isFormData: true }),
+  deleteCertificate: (token, id) => request(`/certificates/${id}`, { method: 'DELETE', token }),
 }

@@ -24,6 +24,13 @@ function StudentSidebarIcon({ id }) {
           <polyline points="14 2 14 8 20 8" />
         </svg>
       )
+    case 'certificates':
+      return (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="6" />
+          <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+        </svg>
+      )
     default:
       return (
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -40,6 +47,7 @@ function StudentPortalPage({ onAuthChange }) {
   const [student, setStudent] = useState(null)
   const [materials, setMaterials] = useState([])
   const [videos, setVideos] = useState([])
+  const [certificates, setCertificates] = useState([])
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -60,21 +68,29 @@ function StudentPortalPage({ onAuthChange }) {
 
     async function loadPortal() {
       try {
-        const [{ user }, matRes, vidRes] = await Promise.all([
-          api.getStudentMe(token),
-          api.listMaterials(token),
-          api.listVideos('?section=Academy'),
-        ])
+        const { user } = await api.getStudentMe(token)
         if (!active) return
         setStudent(user)
-        setMaterials(matRes.materials || [])
-        setVideos(vidRes.videos || [])
-      } catch {
+      } catch (err) {
         if (!active) return
-        localStorage.removeItem(STUDENT_TOKEN_KEY)
-        setToken('')
-        setStudent(null)
+        if (err?.status === 401 || err?.status === 403) {
+          localStorage.removeItem(STUDENT_TOKEN_KEY)
+          setToken('')
+          setStudent(null)
+        }
+        return
       }
+
+      const [matRes, vidRes, certRes] = await Promise.allSettled([
+        api.listMaterials(token),
+        api.listVideos('?section=Academy'),
+        api.listCertificates(token),
+      ])
+
+      if (!active) return
+      if (matRes.status === 'fulfilled') setMaterials(matRes.value.materials || [])
+      if (vidRes.status === 'fulfilled') setVideos(vidRes.value.videos || [])
+      if (certRes.status === 'fulfilled') setCertificates(certRes.value.certificates || [])
     }
 
     loadPortal()
@@ -100,16 +116,20 @@ function StudentPortalPage({ onAuthChange }) {
     }
   }
 
-  const handleLogout = async () => {
-    try {
-      if (token) await api.studentLogout(token)
-    } catch {
-      // ignore
-    }
+  const handleLogout = () => {
+    const currentToken = token
     localStorage.removeItem(STUDENT_TOKEN_KEY)
     setToken('')
     setStudent(null)
     setMaterials([])
+    setVideos([])
+    setCertificates([])
+    setActiveTab('overview')
+    setSidebarOpen(false)
+    setError('')
+    if (currentToken) {
+      api.studentLogout(currentToken).catch(() => {})
+    }
   }
 
   if (!student) {
@@ -171,6 +191,7 @@ function StudentPortalPage({ onAuthChange }) {
     { id: 'overview', label: 'Dashboard', count: null },
     { id: 'materials', label: 'Study Materials', count: myCourseMaterials.length },
     { id: 'videos', label: 'Lecture Videos', count: myCourseVideos.length },
+    { id: 'certificates', label: 'Certificates', count: certificates.length },
   ]
 
   const currentNav = navItems.find((item) => item.id === activeTab) || navItems[0]
@@ -278,6 +299,11 @@ function StudentPortalPage({ onAuthChange }) {
                   <strong className="dash-kpi-value text-purple">{myCourseVideos.length}</strong>
                   <span className="dash-kpi-sub">Watch recorded lessons →</span>
                 </button>
+                <button type="button" className="dash-kpi-card" onClick={() => selectTab('certificates')}>
+                  <span className="dash-kpi-label">My Certificates</span>
+                  <strong className="dash-kpi-value text-orange">{certificates.length}</strong>
+                  <span className="dash-kpi-sub">View &amp; download →</span>
+                </button>
                 <div className="dash-kpi-card">
                   <span className="dash-kpi-label">Enrolled Course</span>
                   <strong className="dash-kpi-value text-emerald" style={{ fontSize: '20px' }}>
@@ -376,6 +402,47 @@ function StudentPortalPage({ onAuthChange }) {
                           src={vid.videoUrl}
                         />
                       )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'certificates' && (
+            <div className="portal-block" style={{ marginTop: 0 }}>
+              <div className="section-header-row">
+                <div>
+                  <h3>My Certificates</h3>
+                  <p className="section-subheading">
+                    Official certificates issued for {student.studentId}.
+                  </p>
+                </div>
+              </div>
+
+              {certificates.length === 0 ? (
+                <p className="portal-empty">No certificates have been issued to your ID yet.</p>
+              ) : (
+                <div className="portal-cards-grid">
+                  {certificates.map((cert) => (
+                    <article key={cert.id} className="portal-item-card">
+                      <span className="modal-badge">{cert.certificateNo}</span>
+                      <h4>{cert.course}</h4>
+                      <p className="course-meta">
+                        Student: {cert.studentName} ({cert.studentId})
+                      </p>
+                      <p className="course-meta">
+                        Grade: <strong>{cert.grade}</strong> · Issued: {cert.issueDate}
+                      </p>
+                      {cert.remarks && <p className="portal-desc">{cert.remarks}</p>}
+                      <a
+                        href={cert.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-primary-blue portal-btn-sm"
+                      >
+                        Download Certificate
+                      </a>
                     </article>
                   ))}
                 </div>
