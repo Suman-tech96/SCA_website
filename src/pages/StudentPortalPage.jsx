@@ -5,6 +5,18 @@ import { useRouter } from '../routerContext'
 import { api } from '../services/api'
 
 const STUDENT_TOKEN_KEY = 'sca_student_token'
+const MATERIAL_CATEGORIES = ['All', 'Notes', 'Lab Guide', 'Assignment', 'Syllabus']
+
+function normalizeText(value) {
+  return String(value || '').trim().toLowerCase()
+}
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return 'PDF'
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
 
 function StudentSidebarIcon({ id }) {
   switch (id) {
@@ -45,13 +57,21 @@ function StudentPortalPage({ onAuthChange }) {
   const { navigate } = useRouter()
   const [token, setToken] = useState(() => localStorage.getItem(STUDENT_TOKEN_KEY) || '')
   const [student, setStudent] = useState(null)
+  const [authChecking, setAuthChecking] = useState(() => Boolean(localStorage.getItem(STUDENT_TOKEN_KEY)))
   const [materials, setMaterials] = useState([])
   const [videos, setVideos] = useState([])
   const [certificates, setCertificates] = useState([])
+  const [courses, setCourses] = useState([])
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [portalError, setPortalError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
+  const [downloadingId, setDownloadingId] = useState('')
+  const [materialSearch, setMaterialSearch] = useState('')
+  const [materialCategory, setMaterialCategory] = useState('All')
+  const [videoSearch, setVideoSearch] = useState('')
   const [activeTab, setActiveTab] = useState('overview')
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -71,8 +91,10 @@ function StudentPortalPage({ onAuthChange }) {
         const { user } = await api.getStudentMe(token)
         if (!active) return
         setStudent(user)
+        setAuthChecking(false)
       } catch (err) {
         if (!active) return
+        setAuthChecking(false)
         if (err?.status === 401 || err?.status === 403) {
           localStorage.removeItem(STUDENT_TOKEN_KEY)
           setToken('')
@@ -81,16 +103,18 @@ function StudentPortalPage({ onAuthChange }) {
         return
       }
 
-      const [matRes, vidRes, certRes] = await Promise.allSettled([
+      const [matRes, vidRes, certRes, crsRes] = await Promise.allSettled([
         api.listMaterials(token),
         api.listVideos('?section=Academy'),
         api.listCertificates(token),
+        api.listCourses(),
       ])
 
       if (!active) return
       if (matRes.status === 'fulfilled') setMaterials(matRes.value.materials || [])
       if (vidRes.status === 'fulfilled') setVideos(vidRes.value.videos || [])
       if (certRes.status === 'fulfilled') setCertificates(certRes.value.certificates || [])
+      if (crsRes.status === 'fulfilled') setCourses(crsRes.value.courses || [])
     }
 
     loadPortal()
@@ -98,6 +122,51 @@ function StudentPortalPage({ onAuthChange }) {
       active = false
     }
   }, [token])
+
+  const handleRefreshPortal = async () => {
+    if (!token || refreshing) return
+    setRefreshing(true)
+    setPortalError('')
+    try {
+      const [matRes, vidRes, certRes, crsRes] = await Promise.allSettled([
+        api.listMaterials(token),
+        api.listVideos('?section=Academy'),
+        api.listCertificates(token),
+        api.listCourses(),
+      ])
+      if (matRes.status === 'fulfilled') setMaterials(matRes.value.materials || [])
+      if (vidRes.status === 'fulfilled') setVideos(vidRes.value.videos || [])
+      if (certRes.status === 'fulfilled') setCertificates(certRes.value.certificates || [])
+      if (crsRes.status === 'fulfilled') setCourses(crsRes.value.courses || [])
+    } catch (err) {
+      setPortalError(err.message || 'Unable to refresh portal data.')
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
+  const handleDownloadFile = async (id, fileUrl, filename) => {
+    if (!fileUrl) return
+    setDownloadingId(id)
+    setPortalError('')
+    try {
+      const res = await fetch(fileUrl)
+      if (!res.ok) throw new Error('Download failed')
+      const blob = await res.blob()
+      const objectUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = filename
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(objectUrl)
+    } catch {
+      window.open(fileUrl, '_blank', 'noopener,noreferrer')
+    } finally {
+      setDownloadingId('')
+    }
+  }
 
   const handleLogin = async (e) => {
     e.preventDefault()
@@ -124,12 +193,33 @@ function StudentPortalPage({ onAuthChange }) {
     setMaterials([])
     setVideos([])
     setCertificates([])
+    setCourses([])
+    setMaterialSearch('')
+    setMaterialCategory('All')
+    setVideoSearch('')
     setActiveTab('overview')
     setSidebarOpen(false)
     setError('')
+    setPortalError('')
     if (currentToken) {
       api.studentLogout(currentToken).catch(() => {})
     }
+  }
+
+  if (authChecking && token && !student) {
+    return (
+      <section className="login-screen-section">
+        <div className="container">
+          <div className="login-panel-card" style={{ textAlign: 'center', padding: '44px 28px' }}>
+            <div className="admin-busy-spinner" style={{ margin: '0 auto 14px' }} aria-hidden="true" />
+            <h2 style={{ margin: '0 0 6px', fontSize: '18px' }}>Restoring Student Session...</h2>
+            <p className="login-panel-sub" style={{ margin: 0 }}>
+              Please wait while we load your student portal.
+            </p>
+          </div>
+        </div>
+      </section>
+    )
   }
 
   if (!student) {
@@ -182,10 +272,37 @@ function StudentPortalPage({ onAuthChange }) {
     )
   }
 
-  const myCourseMaterials = materials.filter((m) => m.course === student.course)
-  const myCourseVideos = videos.filter(
-    (v) => !v.course || v.course.toLowerCase() === student.course.toLowerCase()
+  const studentCourseKey = normalizeText(student.course)
+  const enrolledCourse = courses.find(
+    (c) => normalizeText(c.title) === studentCourseKey
   )
+
+  const myCourseMaterials = materials.filter(
+    (m) => normalizeText(m.course) === studentCourseKey
+  )
+  const filteredMaterials = myCourseMaterials.filter((m) => {
+    const matchesCategory = materialCategory === 'All' || m.category === materialCategory
+    const q = normalizeText(materialSearch)
+    const matchesQuery =
+      !q ||
+      normalizeText(m.title).includes(q) ||
+      normalizeText(m.description).includes(q) ||
+      normalizeText(m.category).includes(q)
+    return matchesCategory && matchesQuery
+  })
+
+  const myCourseVideos = videos.filter(
+    (v) => !v.course || normalizeText(v.course) === studentCourseKey
+  )
+  const filteredVideos = myCourseVideos.filter((v) => {
+    const q = normalizeText(videoSearch)
+    return (
+      !q ||
+      normalizeText(v.title).includes(q) ||
+      normalizeText(v.description).includes(q) ||
+      normalizeText(v.category).includes(q)
+    )
+  })
 
   const navItems = [
     { id: 'overview', label: 'Dashboard', count: null },
@@ -281,11 +398,33 @@ function StudentPortalPage({ onAuthChange }) {
           </div>
 
           <div className="dash-topbar-right">
+            <button
+              type="button"
+              className="dash-refresh-btn"
+              onClick={handleRefreshPortal}
+              disabled={refreshing}
+            >
+              {refreshing ? 'Refreshing...' : '↻ Refresh'}
+            </button>
             <span className="dash-status-pill is-ok">Active Student</span>
           </div>
         </div>
 
         <div className="dash-content">
+          {portalError && (
+            <div className="portal-alert-error portal-alert-flex" role="alert">
+              <span>{portalError}</span>
+              <button
+                type="button"
+                className="alert-dismiss-btn"
+                aria-label="Dismiss alert"
+                onClick={() => setPortalError('')}
+              >
+                ×
+              </button>
+            </div>
+          )}
+
           {activeTab === 'overview' && (
             <div className="dash-overview">
               <div className="dash-kpi-grid">
@@ -313,26 +452,91 @@ function StudentPortalPage({ onAuthChange }) {
                 </div>
               </div>
 
-              <div className="dash-panel">
-                <h3>Student Profile</h3>
-                <ul className="dash-info-list">
-                  <li>
-                    <span>Student ID:</span>
-                    <strong>{student.studentId}</strong>
-                  </li>
-                  <li>
-                    <span>Full Name:</span>
-                    <strong>{student.name}</strong>
-                  </li>
-                  <li>
-                    <span>Course:</span>
-                    <strong>{student.course}</strong>
-                  </li>
-                  <li>
-                    <span>Batch:</span>
-                    <strong>{student.batch}</strong>
-                  </li>
-                </ul>
+              <div className="dash-overview-panels">
+                <div className="dash-panel">
+                  <h3>Student Profile</h3>
+                  <ul className="dash-info-list">
+                    <li>
+                      <span>Student ID:</span>
+                      <strong>{student.studentId}</strong>
+                    </li>
+                    <li>
+                      <span>Full Name:</span>
+                      <strong>{student.name}</strong>
+                    </li>
+                    <li>
+                      <span>Course:</span>
+                      <strong>{student.course}</strong>
+                    </li>
+                    <li>
+                      <span>Batch:</span>
+                      <strong>{student.batch}</strong>
+                    </li>
+                    {student.email && (
+                      <li>
+                        <span>Email:</span>
+                        <strong>{student.email}</strong>
+                      </li>
+                    )}
+                    {student.phone && (
+                      <li>
+                        <span>Phone:</span>
+                        <strong>{student.phone}</strong>
+                      </li>
+                    )}
+                  </ul>
+                </div>
+
+                <div className="dash-panel">
+                  <h3>Enrolled Course Details</h3>
+                  {enrolledCourse ? (
+                    <>
+                      <ul className="dash-info-list">
+                        <li>
+                          <span>Category:</span>
+                          <strong>{enrolledCourse.category}</strong>
+                        </li>
+                        <li>
+                          <span>Duration:</span>
+                          <strong>{enrolledCourse.duration}</strong>
+                        </li>
+                        <li>
+                          <span>Level:</span>
+                          <strong>{enrolledCourse.level}</strong>
+                        </li>
+                        <li>
+                          <span>Mode:</span>
+                          <strong>{enrolledCourse.mode}</strong>
+                        </li>
+                      </ul>
+                      {Array.isArray(enrolledCourse.highlights) && enrolledCourse.highlights.length > 0 && (
+                        <div className="portal-course-highlights">
+                          <span>Course Highlights:</span>
+                          <ul>
+                            {enrolledCourse.highlights.slice(0, 4).map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <p className="portal-desc">
+                      You are enrolled in <strong>{student.course}</strong> ({student.batch}). Use the tabs on the left to access your PDFs, lecture videos, and certificates.
+                    </p>
+                  )}
+                  <div className="dash-quick-actions" style={{ marginTop: '14px' }}>
+                    <button type="button" className="btn-primary-blue" onClick={() => selectTab('materials')}>
+                      Open Study PDFs
+                    </button>
+                    <button type="button" className="btn-outline-blue" onClick={() => selectTab('videos')}>
+                      Watch Videos
+                    </button>
+                    <button type="button" className="btn-outline-blue" onClick={() => selectTab('certificates')}>
+                      Certificates
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -343,31 +547,74 @@ function StudentPortalPage({ onAuthChange }) {
                 <div>
                   <h3>Study Materials — {student.course}</h3>
                   <p className="section-subheading">
-                    Notes, lab guides, and assignments for your enrolled course.
+                    Notes, lab guides, syllabus, and assignments for your enrolled course.
                   </p>
                 </div>
               </div>
 
-              {myCourseMaterials.length === 0 ? (
-                <p className="portal-empty">No study materials uploaded yet for {student.course}.</p>
+              <div className="portal-toolbar">
+                <input
+                  type="search"
+                  className="crud-search-input"
+                  placeholder="Search PDFs by title or topic..."
+                  value={materialSearch}
+                  onChange={(e) => setMaterialSearch(e.target.value)}
+                />
+                <div className="portal-filter-pills" role="group" aria-label="Filter materials by category">
+                  {MATERIAL_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      className={`portal-filter-pill ${materialCategory === cat ? 'is-active' : ''}`}
+                      onClick={() => setMaterialCategory(cat)}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {filteredMaterials.length === 0 ? (
+                <p className="portal-empty">
+                  {myCourseMaterials.length === 0
+                    ? `No study materials uploaded yet for ${student.course}.`
+                    : 'No study materials match your search or selected category.'}
+                </p>
               ) : (
                 <div className="portal-cards-grid">
-                  {myCourseMaterials.map((item) => (
-                    <article key={item.id} className="portal-item-card">
-                      <span className="corner-badge">{item.category}</span>
-                      <h4>{item.title}</h4>
-                      <p className="course-meta">{item.course}</p>
-                      {item.description && <p className="portal-desc">{item.description}</p>}
-                      <a
-                        href={item.fileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary-blue portal-btn-sm"
-                      >
-                        Open / Download PDF
-                      </a>
-                    </article>
-                  ))}
+                  {filteredMaterials.map((item) => {
+                    const safeName = `${(item.title || 'study-material').replace(/[^a-z0-9-_]+/gi, '_')}.pdf`
+                    const isDownloading = downloadingId === item.id
+                    return (
+                      <article key={item.id} className="portal-item-card">
+                        <div className="portal-card-top">
+                          <span className="corner-badge">{item.category}</span>
+                          <span className="portal-file-meta">{formatBytes(item.fileSize)}</span>
+                        </div>
+                        <h4>{item.title}</h4>
+                        <p className="course-meta">{item.course}</p>
+                        {item.description && <p className="portal-desc">{item.description}</p>}
+                        <div className="portal-card-actions">
+                          <a
+                            href={item.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-outline-blue portal-btn-sm"
+                          >
+                            View PDF
+                          </a>
+                          <button
+                            type="button"
+                            className="btn-primary-blue portal-btn-sm"
+                            disabled={isDownloading}
+                            onClick={() => handleDownloadFile(item.id, item.fileUrl, safeName)}
+                          >
+                            {isDownloading ? 'Downloading...' : 'Download PDF'}
+                          </button>
+                        </div>
+                      </article>
+                    )
+                  })}
                 </div>
               )}
             </div>
@@ -375,16 +622,42 @@ function StudentPortalPage({ onAuthChange }) {
 
           {activeTab === 'videos' && (
             <div className="portal-block" style={{ marginTop: 0 }}>
-              <h3>Academy Lecture Videos</h3>
-              {myCourseVideos.length === 0 ? (
-                <p className="portal-empty">No academy lecture videos uploaded yet for your course.</p>
+              <div className="section-header-row">
+                <div>
+                  <h3>Academy Lecture Videos</h3>
+                  <p className="section-subheading">
+                    Recorded lessons and practical sessions for {student.course}.
+                  </p>
+                </div>
+              </div>
+
+              <div className="portal-toolbar">
+                <input
+                  type="search"
+                  className="crud-search-input"
+                  placeholder="Search lecture videos..."
+                  value={videoSearch}
+                  onChange={(e) => setVideoSearch(e.target.value)}
+                />
+              </div>
+
+              {filteredVideos.length === 0 ? (
+                <p className="portal-empty">
+                  {myCourseVideos.length === 0
+                    ? `No academy lecture videos uploaded yet for ${student.course}.`
+                    : 'No lecture videos match your search.'}
+                </p>
               ) : (
                 <div className="portal-cards-grid">
-                  {myCourseVideos.map((vid) => (
+                  {filteredVideos.map((vid) => (
                     <article key={vid.id} className="portal-item-card">
-                      <span className="modal-badge modal-badge-purple">{vid.category}</span>
+                      <div className="portal-card-top">
+                        <span className="modal-badge modal-badge-purple">{vid.category}</span>
+                        {vid.duration && <span className="portal-file-meta">{vid.duration}</span>}
+                      </div>
                       <h4>{vid.title}</h4>
                       {vid.course && <p className="course-meta">{vid.course}</p>}
+                      {vid.description && <p className="portal-desc">{vid.description}</p>}
                       {vid.youtubeId ? (
                         <div className="youtube-embed-wrap" style={{ marginBottom: 0 }}>
                           <iframe
@@ -424,27 +697,45 @@ function StudentPortalPage({ onAuthChange }) {
                 <p className="portal-empty">No certificates have been issued to your ID yet.</p>
               ) : (
                 <div className="portal-cards-grid">
-                  {certificates.map((cert) => (
-                    <article key={cert.id} className="portal-item-card">
-                      <span className="modal-badge">{cert.certificateNo}</span>
-                      <h4>{cert.course}</h4>
-                      <p className="course-meta">
-                        Student: {cert.studentName} ({cert.studentId})
-                      </p>
-                      <p className="course-meta">
-                        Grade: <strong>{cert.grade}</strong> · Issued: {cert.issueDate}
-                      </p>
-                      {cert.remarks && <p className="portal-desc">{cert.remarks}</p>}
-                      <a
-                        href={cert.fileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary-blue portal-btn-sm"
-                      >
-                        Download Certificate
-                      </a>
-                    </article>
-                  ))}
+                  {certificates.map((cert) => {
+                    const ext = cert.fileFormat ? `.${cert.fileFormat}` : '.pdf'
+                    const safeCertName = `${(cert.certificateNo || 'certificate').replace(/[^a-z0-9-_]+/gi, '_')}${ext}`
+                    const isDownloading = downloadingId === cert.id
+                    return (
+                      <article key={cert.id} className="portal-item-card">
+                        <div className="portal-card-top">
+                          <span className="modal-badge">{cert.certificateNo}</span>
+                          <span className="portal-file-meta">Grade: {cert.grade || 'A+'}</span>
+                        </div>
+                        <h4>{cert.course}</h4>
+                        <p className="course-meta">
+                          Student: {cert.studentName} ({cert.studentId})
+                        </p>
+                        <p className="course-meta">
+                          Issued: {cert.issueDate ? String(cert.issueDate).slice(0, 10) : '-'}
+                        </p>
+                        {cert.remarks && <p className="portal-desc">{cert.remarks}</p>}
+                        <div className="portal-card-actions">
+                          <a
+                            href={cert.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-outline-blue portal-btn-sm"
+                          >
+                            View
+                          </a>
+                          <button
+                            type="button"
+                            className="btn-primary-blue portal-btn-sm"
+                            disabled={isDownloading}
+                            onClick={() => handleDownloadFile(cert.id, cert.fileUrl, safeCertName)}
+                          >
+                            {isDownloading ? 'Downloading...' : 'Download Certificate'}
+                          </button>
+                        </div>
+                      </article>
+                    )
+                  })}
                 </div>
               )}
             </div>

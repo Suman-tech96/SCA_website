@@ -8,7 +8,7 @@ const API_BASE = rawApiUrl.endsWith('/api/v1')
     : `${rawApiUrl}/api/v1`
 const API_ROOT = API_BASE.replace(/\/v1$/, '')
 
-async function request(path, { method = 'GET', body, token, isFormData = false } = {}) {
+async function request(path, { method = 'GET', body, token, isFormData = false, timeoutMs } = {}) {
   const headers = {}
   if (token) {
     headers.Authorization = `Bearer ${token}`
@@ -17,11 +17,26 @@ async function request(path, { method = 'GET', body, token, isFormData = false }
     headers['Content-Type'] = 'application/json'
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers,
-    body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
-  })
+  const controller = new AbortController()
+  const effectiveTimeout = timeoutMs ?? (isFormData ? 90000 : 25000)
+  const timer = setTimeout(() => controller.abort(), effectiveTimeout)
+
+  let res
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers,
+      body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    })
+  } catch (fetchErr) {
+    if (fetchErr?.name === 'AbortError') {
+      throw new Error('Request timed out. Please check your connection and try again.')
+    }
+    throw fetchErr
+  } finally {
+    clearTimeout(timer)
+  }
 
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
