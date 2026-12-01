@@ -1,5 +1,12 @@
-const API_ROOT = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace(/\/v1$/, '')
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1'
+const rawApiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1')
+  .trim()
+  .replace(/\/+$/, '')
+const API_BASE = rawApiUrl.endsWith('/api/v1')
+  ? rawApiUrl
+  : rawApiUrl.endsWith('/api')
+    ? `${rawApiUrl}/v1`
+    : `${rawApiUrl}/api/v1`
+const API_ROOT = API_BASE.replace(/\/v1$/, '')
 
 async function request(path, { method = 'GET', body, token, isFormData = false } = {}) {
   const headers = {}
